@@ -1,0 +1,8 @@
+{
+  "isaac_python": "${PCL_ISAAC_ENV}/bin/python",
+  "work_root": "${PCL_RUNTIME}/scene-jobs",
+  "gpu_lock": "${PCL_GPU_LOCK}",
+  "gpu_index": 0,
+  "job_timeout_s": 900,
+  "assets": {}
+}

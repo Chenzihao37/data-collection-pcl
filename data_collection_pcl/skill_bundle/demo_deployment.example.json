@@ -1,0 +1,18 @@
+{
+  "a42_demo": {
+    "renderer_python": "/path/to/isaac-sim/python.sh",
+    "renderer_runtime": "/path/to/private/a42-replay-cache",
+    "ffmpeg": "/path/to/ffmpeg",
+    "resources": {
+      "factory_shell": "/path/to/Factory_Shell_Adjust.usd",
+      "concrete_wall": "/path/to/t_concrete_foundation_Albedo.png",
+      "cream_stucco": "/path/to/nv_stucco_cream.jpg",
+      "warm_brick": "/path/to/nv_brick_red_stacked.jpg",
+      "polished_concrete": "/path/to/t_concrete_glossy_a_albedo.png",
+      "factory_concrete_floor": "/path/to/T_Concrete_Floor_D_Albedo.png",
+      "oak_flooring": "/path/to/nv_wood_oak_flooring_stained.jpg",
+      "light_laminate": "/path/to/nv_wood_laminate_tile_light.jpg",
+      "dark_laminate": "/path/to/nv_wood_laminate_tile_dark.jpg"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "project": "local/deps/project",
+  "source_root": "local/deps/source_root",
+  "recording": "local/deps/recording",
+  "isaacsim": "local/deps/isaacsim",
+  "python_env": "local/deps/python_env",
+  "output": "local/output",
+  "cart_spawn_xyz_m": [1.48, -4.45, 0.081572],
+  "cart_spawn_yaw_rad": 1.5707963267948966,
+  "host": "127.0.0.1",
+  "port": 19142
+}

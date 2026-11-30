@@ -1,0 +1,41 @@
+[package]
+title = "Measured T1 Replay Renderer"
+description = "Presentation only; disabled-physics measured USD replay"
+version = "1.0.0"
+
+[dependencies]
+"isaacsim.simulation_app" = {}
+"isaacsim.core.version" = {}
+"omni.kit.loop" = {}
+"omni.kit.telemetry" = {}
+"omni.usd" = {}
+"omni.hydra.rtx" = {}
+"omni.replicator.core" = {}
+"omni.kit.material.library" = {}
+"omni.kit.viewport.window" = {}
+"omni.kit.renderer.capture" = {}
+
+[settings]
+app.name = "Isaac-Sim"
+app.version = "6.0.1"
+app.content.emptyStageOnStart = false
+app.enableStdoutOutput = true
+app.audio.enabled = false
+app.vulkan = true
+app.settings.persistent = false
+app.settings.fabricDefaultStageFrameHistoryCount = 3
+app.python.interceptSysStdOutput = false
+app.python.logSysStdOutput = false
+renderer.multiGpu.enabled = false
+renderer.asyncInit = false
+renderer.gpuEnumeration.glInterop.enabled = false
+omni.replicator.asyncRendering = false
+rtx-transient.dlssg.enabled = false
+physics.fabricUpdateTransformations = false
+physics.fabricUpdateVelocities = false
+
+[settings.app.exts]
+folders = [
+    "${exe-path}/exts", "${exe-path}/extscore", "${exe-path}/../exts",
+    "${exe-path}/../extsDeprecated", "${exe-path}/../extscache", "${exe-path}/../extsPhysics",
+]

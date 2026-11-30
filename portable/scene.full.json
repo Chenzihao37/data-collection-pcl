@@ -1,0 +1,1222 @@
+{
+  "isaac_python": "${PCL_SCENE_PYTHON}",
+  "work_root": "${PCL_RUNTIME}/scene-jobs",
+  "gpu_lock": "${PCL_GPU_LOCK}",
+  "gpu_index": 0,
+  "job_timeout_s": 480,
+  "assets": {
+    "pick_stand": {
+      "path": "${PCL_LOCAL_ASSETS}/pick/pick_stand.usda",
+      "label": "pick_stand",
+      "tags": [
+        "pick",
+        "stand"
+      ],
+      "support_mode": "floor",
+      "metadata": {
+        "size_m": [
+          0.054,
+          0.055,
+          0.775
+        ]
+      },
+      "provenance": {
+        "source_asset_id": "pick_stand",
+        "license_status": "synthetic",
+        "allowed_use_scope": "synthetic_test",
+        "attribution": "A42"
+      }
+    },
+    "place_stand": {
+      "path": "${PCL_LOCAL_ASSETS}/pick/place_stand.usda",
+      "label": "place_stand",
+      "tags": [
+        "place",
+        "stand"
+      ],
+      "support_mode": "floor",
+      "metadata": {
+        "size_m": [
+          0.083,
+          0.072,
+          0.775
+        ]
+      },
+      "provenance": {
+        "source_asset_id": "place_stand",
+        "license_status": "synthetic",
+        "allowed_use_scope": "synthetic_test",
+        "attribution": "A42"
+      }
+    },
+    "grasp_cube": {
+      "path": "${PCL_LOCAL_ASSETS}/pick/grasp_cube.usda",
+      "label": "grasp_cube",
+      "tags": [
+        "grasp",
+        "cube"
+      ],
+      "support_mode": "surface",
+      "metadata": {
+        "size_m": [
+          0.028,
+          0.034,
+          0.048
+        ]
+      },
+      "provenance": {
+        "source_asset_id": "grasp_cube",
+        "license_status": "synthetic",
+        "allowed_use_scope": "synthetic_test",
+        "attribution": "A42"
+      }
+    },
+    "tray_rack": {
+      "path": "${PCL_LOCAL_ASSETS}/factory/tray_rack.usda",
+      "label": "Tray handling rack",
+      "tags": [
+        "tray",
+        "rack"
+      ],
+      "support_mode": "floor",
+      "metadata": {
+        "size_m": [
+          1.02,
+          0.75,
+          0.75
+        ]
+      }
+    },
+    "factory_bench": {
+      "path": "${PCL_LOCAL_ASSETS}/factory/factory_bench.usda",
+      "label": "Factory inspection workbench",
+      "tags": [
+        "factory",
+        "bench"
+      ],
+      "support_mode": "floor",
+      "metadata": {
+        "size_m": [
+          1.05,
+          0.66,
+          0.8
+        ]
+      }
+    },
+    "tool_cabinet": {
+      "path": "${PCL_LOCAL_ASSETS}/factory/tool_cabinet.usda",
+      "label": "Factory tool cabinet",
+      "tags": [
+        "tool",
+        "cabinet"
+      ],
+      "support_mode": "floor",
+      "metadata": {
+        "size_m": [
+          0.64,
+          0.55,
+          1.48
+        ]
+      }
+    },
+    "quanta_tray": {
+      "path": "${PCL_LOCAL_ASSETS}/factory/quanta_tray.usda",
+      "label": "Quanta dual-hand tray",
+      "tags": [
+        "quanta",
+        "tray"
+      ],
+      "support_mode": "surface"
+    },
+    "assembly_workbench": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-desktop/assembly_workbench.usda",
+      "label": "Assembly workbench with graphite top and yellow steel frame",
+      "tags": [
+        "assembly",
+        "workbench",
+        "industrial table",
+        "graphite",
+        "yellow steel"
+      ],
+      "support_mode": "floor",
+      "canonical_class": "furniture/surface/workbench",
+      "front_axis": "not_applicable",
+      "provenance": {
+        "source_asset_id": "d36703671e4f5ed2",
+        "license_status": "CC-BY-NC-4.0",
+        "allowed_use_scope": "internal_noncommercial_research",
+        "attribution": "Synthesis Sim-Ready asset by EXTWIN, d36703671e4f5ed2. Height and materials adapted for this trial."
+      },
+      "metadata": {
+        "size_m": [
+          1.505900040315297,
+          0.354200005531311,
+          0.7350000149042301
+        ]
+      }
+    },
+    "bench_pick_fixture": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-desktop/bench_pick_fixture.usda",
+      "label": "Franka tabletop pickup fixture",
+      "tags": [
+        "franka",
+        "pickup",
+        "fixture"
+      ],
+      "support_mode": "surface",
+      "canonical_class": "object/other",
+      "front_axis": "not_applicable",
+      "provenance": {
+        "source_asset_id": "bench_pick_fixture",
+        "license_status": "original_trial_fixture",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "A42"
+      },
+      "metadata": {
+        "size_m": [
+          0.05400000140070915,
+          0.054999999701976776,
+          0.03999999910593033
+        ]
+      }
+    },
+    "bench_place_fixture": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-desktop/bench_place_fixture.usda",
+      "label": "Franka tabletop destination fixture",
+      "tags": [
+        "franka",
+        "destination",
+        "fixture"
+      ],
+      "support_mode": "surface",
+      "canonical_class": "object/other",
+      "front_axis": "not_applicable",
+      "provenance": {
+        "source_asset_id": "bench_place_fixture",
+        "license_status": "original_trial_fixture",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "A42"
+      },
+      "metadata": {
+        "size_m": [
+          0.08299999684095383,
+          0.07199999690055847,
+          0.03999999910593033
+        ]
+      }
+    },
+    "bench_grasp_cube": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-desktop/bench_grasp_cube.usda",
+      "label": "Franka orange grasp cube",
+      "tags": [
+        "franka",
+        "grasp cube",
+        "fixture"
+      ],
+      "support_mode": "surface",
+      "canonical_class": "object/other",
+      "front_axis": "not_applicable",
+      "provenance": {
+        "source_asset_id": "bench_grasp_cube",
+        "license_status": "original_trial_fixture",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "A42"
+      },
+      "metadata": {
+        "size_m": [
+          0.02800000086426735,
+          0.03400000184774399,
+          0.04800000041723251
+        ]
+      }
+    },
+    "fastener_sorter": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-desktop/fastener_sorter.usda",
+      "label": "Blue compartment fastener sorter",
+      "tags": [
+        "parts bin",
+        "fastener",
+        "sorter",
+        "螺丝分格盒"
+      ],
+      "support_mode": "surface",
+      "canonical_class": "object/other",
+      "front_axis": "not_applicable",
+      "provenance": {
+        "source_asset_id": "fastener_sorter",
+        "license_status": "original_trial_fixture",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "A42"
+      },
+      "metadata": {
+        "size_m": [
+          0.14499999582767487,
+          0.1940000057220459,
+          0.0560000017285347
+        ]
+      }
+    },
+    "desktop_toolbox": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-desktop/desktop_toolbox.usda",
+      "label": "Graphite desktop tool case with yellow latches",
+      "tags": [
+        "toolbox",
+        "tool case",
+        "工具盒"
+      ],
+      "support_mode": "surface",
+      "canonical_class": "object/other",
+      "front_axis": "not_applicable",
+      "provenance": {
+        "source_asset_id": "desktop_toolbox",
+        "license_status": "original_trial_fixture",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "A42"
+      },
+      "metadata": {
+        "size_m": [
+          0.164000004529953,
+          0.22100000083446503,
+          0.10499999672174454
+        ]
+      }
+    },
+    "inspection_lamp": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-desktop/inspection_lamp.usda",
+      "label": "Small inspection bench lamp",
+      "tags": [
+        "lamp",
+        "inspection",
+        "检测灯"
+      ],
+      "support_mode": "surface",
+      "canonical_class": "object/other",
+      "front_axis": "not_applicable",
+      "provenance": {
+        "source_asset_id": "inspection_lamp",
+        "license_status": "original_trial_fixture",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "A42"
+      },
+      "metadata": {
+        "size_m": [
+          0.10950000211596489,
+          0.11500000208616257,
+          0.23999999463558197
+        ]
+      }
+    },
+    "tabletop_blue_cube": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-tabletop/tabletop_blue_cube.usda",
+      "label": "Blue Franka grasp cube",
+      "tags": [
+        "blue",
+        "franka",
+        "grasp",
+        "cube"
+      ],
+      "metadata": {
+        "size_m": [
+          0.028,
+          0.034,
+          0.048
+        ],
+        "franka_role": "box"
+      },
+      "support_mode": "surface",
+      "front_axis": "not_applicable"
+    },
+    "tabletop_spare_cube": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-tabletop/tabletop_spare_cube.usda",
+      "label": "Purple Franka distractor cube",
+      "tags": [
+        "purple",
+        "franka",
+        "distractor",
+        "cube"
+      ],
+      "metadata": {
+        "size_m": [
+          0.028,
+          0.034,
+          0.048
+        ],
+        "franka_role": "box"
+      },
+      "support_mode": "surface",
+      "front_axis": "not_applicable"
+    },
+    "tabletop_push_piece": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-tabletop/tabletop_push_piece.usda",
+      "label": "Orange Franka planar push block",
+      "tags": [
+        "orange",
+        "franka",
+        "planar",
+        "push",
+        "block"
+      ],
+      "metadata": {
+        "size_m": [
+          0.05,
+          0.044,
+          0.03
+        ],
+        "franka_role": "push_piece"
+      },
+      "support_mode": "surface",
+      "front_axis": "not_applicable"
+    },
+    "tabletop_push_goal": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-tabletop/tabletop_push_goal.usda",
+      "label": "Green planar push goal marker",
+      "tags": [
+        "green",
+        "planar",
+        "push",
+        "goal",
+        "marker"
+      ],
+      "metadata": {
+        "size_m": [
+          0.092,
+          0.091,
+          0.0005
+        ],
+        "franka_role": "push_goal"
+      },
+      "support_mode": "surface",
+      "front_axis": "not_applicable"
+    },
+    "tabletop_stack_base": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-tabletop/tabletop_stack_base.usda",
+      "label": "Green dynamic Franka stack base",
+      "tags": [
+        "green",
+        "dynamic",
+        "franka",
+        "stack",
+        "base"
+      ],
+      "metadata": {
+        "size_m": [
+          0.075,
+          0.071,
+          0.057
+        ],
+        "franka_role": "stack_base"
+      },
+      "support_mode": "surface",
+      "front_axis": "not_applicable"
+    },
+    "tabletop_blue_slot": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-tabletop/tabletop_blue_slot.usda",
+      "label": "Blue sorting destination support",
+      "tags": [
+        "blue",
+        "sorting",
+        "destination",
+        "support"
+      ],
+      "metadata": {
+        "size_m": [
+          0.083,
+          0.072,
+          0.04
+        ],
+        "franka_role": "support"
+      },
+      "support_mode": "surface",
+      "front_axis": "not_applicable"
+    },
+    "tabletop_orange_slot": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-tabletop/tabletop_orange_slot.usda",
+      "label": "Orange sorting destination support",
+      "tags": [
+        "orange",
+        "sorting",
+        "destination",
+        "support"
+      ],
+      "metadata": {
+        "size_m": [
+          0.083,
+          0.072,
+          0.04
+        ],
+        "franka_role": "support"
+      },
+      "support_mode": "surface",
+      "front_axis": "not_applicable"
+    },
+    "franka_compact_drawer": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-fixtures/franka_compact_drawer.usda",
+      "label": "Franka compact drawer workcell fixture",
+      "tags": [
+        "franka",
+        "compact",
+        "drawer",
+        "workcell",
+        "fixture"
+      ],
+      "support_mode": "surface",
+      "front_axis": "not_applicable",
+      "metadata": {
+        "size_m": [
+          0.204500000923872,
+          0.1679999977350235,
+          0.14100000262260437
+        ]
+      },
+      "provenance": {
+        "source_asset_id": "franka_compact_drawer",
+        "license_status": "original_trial_fixture",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "A42"
+      }
+    },
+    "franka_hinged_cabinet": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-fixtures/franka_hinged_cabinet-v2.usda",
+      "label": "Franka hinged cabinet door fixture",
+      "tags": [
+        "franka",
+        "hinged",
+        "cabinet",
+        "door",
+        "fixture"
+      ],
+      "support_mode": "surface",
+      "front_axis": "not_applicable",
+      "metadata": {
+        "size_m": [
+          0.2030000016093254,
+          0.19050000607967377,
+          0.1599999964237213
+        ]
+      },
+      "provenance": {
+        "source_asset_id": "franka_hinged_cabinet",
+        "license_status": "original_trial_fixture",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "A42"
+      }
+    },
+    "franka_button_indicator": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-fixtures/franka_button_indicator.usda",
+      "label": "Franka spring button indicator fixture",
+      "tags": [
+        "franka",
+        "spring",
+        "button",
+        "indicator",
+        "fixture"
+      ],
+      "support_mode": "surface",
+      "front_axis": "not_applicable",
+      "metadata": {
+        "size_m": [
+          0.1600000038743019,
+          0.10899999737739563,
+          0.1080000028014183
+        ]
+      },
+      "provenance": {
+        "source_asset_id": "franka_button_indicator",
+        "license_status": "original_trial_fixture",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "A42"
+      }
+    },
+    "franka_keyed_socket": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-fixtures/franka_keyed_socket.usda",
+      "label": "Franka key peg insertion socket fixture",
+      "tags": [
+        "franka",
+        "key",
+        "peg",
+        "insertion",
+        "socket",
+        "fixture"
+      ],
+      "support_mode": "surface",
+      "front_axis": "not_applicable",
+      "metadata": {
+        "size_m": [
+          0.11100000143051147,
+          0.11299999803304672,
+          0.050999999046325684
+        ]
+      },
+      "provenance": {
+        "source_asset_id": "franka_keyed_socket",
+        "license_status": "original_trial_fixture",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "A42"
+      }
+    },
+    "franka_keyed_peg": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-fixtures/franka_keyed_peg.usda",
+      "label": "Franka keyed insertion peg",
+      "tags": [
+        "franka",
+        "keyed",
+        "insertion",
+        "peg"
+      ],
+      "support_mode": "surface",
+      "front_axis": "not_applicable",
+      "metadata": {
+        "size_m": [
+          0.02800000086426735,
+          0.03400000184774399,
+          0.06800000369548798
+        ]
+      },
+      "provenance": {
+        "source_asset_id": "franka_keyed_peg",
+        "license_status": "original_trial_fixture",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "A42"
+      }
+    },
+    "franka_compact_drawer_plum": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-variants/franka_compact_drawer_plum.usda",
+      "label": "Plum compact stock drawer",
+      "tags": [
+        "plum",
+        "compact",
+        "stock",
+        "drawer"
+      ],
+      "support_mode": "surface",
+      "front_axis": "not_applicable",
+      "metadata": {
+        "size_m": [
+          0.204500000923872,
+          0.1679999977350235,
+          0.1469999998807907
+        ]
+      },
+      "provenance": {
+        "source_asset_id": "franka_compact_drawer",
+        "license_status": "original_trial_fixture",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "A42"
+      }
+    },
+    "bench_grasp_cube_blue_short": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-variants/bench_grasp_cube_blue_short.usda",
+      "label": "Blue low grasp block",
+      "tags": [
+        "blue",
+        "low",
+        "grasp",
+        "block"
+      ],
+      "support_mode": "surface",
+      "canonical_class": "object/other",
+      "front_axis": "not_applicable",
+      "provenance": {
+        "source_asset_id": "bench_grasp_cube",
+        "license_status": "original_trial_fixture",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "A42"
+      },
+      "metadata": {
+        "size_m": [
+          0.029120000079274178,
+          0.031960003077983856,
+          0.0451200008392334
+        ]
+      }
+    },
+    "franka_keyed_socket_narrow": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-variants/franka_keyed_socket_narrow.usda",
+      "label": "Blue narrow keyed socket",
+      "tags": [
+        "blue",
+        "narrow",
+        "keyed",
+        "socket"
+      ],
+      "support_mode": "surface",
+      "front_axis": "not_applicable",
+      "metadata": {
+        "size_m": [
+          0.11100000143051147,
+          0.11299999803304672,
+          0.050999999046325684
+        ]
+      },
+      "provenance": {
+        "source_asset_id": "franka_keyed_socket",
+        "license_status": "original_trial_fixture",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "A42"
+      }
+    },
+    "franka_keyed_peg_lime_narrow": {
+      "path": "${PCL_LOCAL_ASSETS}/franka-variants/franka_keyed_peg_lime_narrow.usda",
+      "label": "Lime narrow keyed peg",
+      "tags": [
+        "lime",
+        "narrow",
+        "keyed",
+        "peg"
+      ],
+      "support_mode": "surface",
+      "front_axis": "not_applicable",
+      "metadata": {
+        "size_m": [
+          0.024808000773191452,
+          0.03400000184774399,
+          0.06800000369548798
+        ]
+      },
+      "provenance": {
+        "source_asset_id": "franka_keyed_peg",
+        "license_status": "original_trial_fixture",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "A42"
+      }
+    },
+    "r1pro_pick_pedestal": {
+      "label": "R1Pro source pedestal",
+      "path": "${PCL_LOCAL_ASSETS}/r1pro/r1pro_pick_pedestal.usda",
+      "tags": [
+        "r1pro",
+        "source",
+        "pedestal"
+      ],
+      "metadata": {
+        "size_m": [
+          0.07500000298023224,
+          0.07199999690055847,
+          1.3480000495910645
+        ]
+      },
+      "front_axis": "not_applicable",
+      "support_mode": "floor"
+    },
+    "r1pro_receive_pedestal": {
+      "label": "R1Pro receiving pedestal",
+      "path": "${PCL_LOCAL_ASSETS}/r1pro/r1pro_receive_pedestal.usda",
+      "tags": [
+        "r1pro",
+        "receiving",
+        "pedestal"
+      ],
+      "metadata": {
+        "size_m": [
+          0.10000000149011612,
+          0.10000000149011612,
+          1.3480000495910645
+        ]
+      },
+      "front_axis": "not_applicable",
+      "support_mode": "floor"
+    },
+    "r1pro_transfer_block": {
+      "label": "R1Pro orange workpiece",
+      "path": "${PCL_LOCAL_ASSETS}/r1pro/r1pro_transfer_block.usda",
+      "tags": [
+        "r1pro",
+        "orange",
+        "workpiece"
+      ],
+      "metadata": {
+        "size_m": [
+          0.04600000008940697,
+          0.041999999433755875,
+          0.04399999976158142
+        ]
+      },
+      "front_axis": "not_applicable",
+      "support_mode": "surface"
+    },
+    "r1pro_station_table": {
+      "label": "R1Pro tall assembly table",
+      "path": "${PCL_LOCAL_ASSETS}/r1pro/r1pro_station_table.usda",
+      "tags": [
+        "r1pro",
+        "tall",
+        "assembly",
+        "table"
+      ],
+      "metadata": {
+        "size_m": [
+          0.2800000011920929,
+          0.3100000023841858,
+          1.3480000495910645
+        ]
+      },
+      "front_axis": "not_applicable",
+      "support_mode": "floor"
+    },
+    "r1pro_guide_socket": {
+      "label": "R1Pro assembly peg guide socket",
+      "path": "${PCL_LOCAL_ASSETS}/r1pro/r1pro_guide_socket.usda",
+      "tags": [
+        "r1pro",
+        "assembly",
+        "peg",
+        "guide",
+        "socket"
+      ],
+      "metadata": {
+        "size_m": [
+          0.11500000208616257,
+          0.10899999737739563,
+          0.04500000178813934
+        ]
+      },
+      "front_axis": "not_applicable",
+      "support_mode": "surface"
+    },
+    "r1pro_stack_base": {
+      "label": "R1Pro green stack base",
+      "path": "${PCL_LOCAL_ASSETS}/r1pro/r1pro_stack_base.usda",
+      "tags": [
+        "r1pro",
+        "green",
+        "stack",
+        "base"
+      ],
+      "metadata": {
+        "size_m": [
+          0.0820000022649765,
+          0.0820000022649765,
+          0.03999999910593033
+        ]
+      },
+      "front_axis": "not_applicable",
+      "support_mode": "surface"
+    },
+    "r1pro_transfer_peg": {
+      "label": "R1Pro golden rectangular peg",
+      "path": "${PCL_LOCAL_ASSETS}/r1pro/r1pro_transfer_peg.usda",
+      "tags": [
+        "r1pro",
+        "golden",
+        "rectangular",
+        "peg"
+      ],
+      "metadata": {
+        "size_m": [
+          0.04600000008940697,
+          0.041999999433755875,
+          0.06199999898672104
+        ]
+      },
+      "front_axis": "not_applicable",
+      "support_mode": "surface"
+    },
+    "r1pro_low_station_table": {
+      "label": "R1Pro compact assembly table",
+      "path": "${PCL_LOCAL_ASSETS}/r1pro/r1pro_low_station_table.usda",
+      "tags": [
+        "r1pro",
+        "compact",
+        "assembly",
+        "table"
+      ],
+      "metadata": {
+        "size_m": [
+          0.2800000011920929,
+          0.3100000023841858,
+          1.2400000095367432
+        ]
+      },
+      "front_axis": "not_applicable",
+      "support_mode": "floor"
+    },
+    "r1pro_source_riser": {
+      "label": "R1Pro narrow tabletop pickup riser",
+      "path": "${PCL_LOCAL_ASSETS}/r1pro/r1pro_source_riser.usda",
+      "tags": [
+        "r1pro",
+        "narrow",
+        "tabletop",
+        "pickup",
+        "riser"
+      ],
+      "metadata": {
+        "size_m": [
+          0.07500000298023224,
+          0.07199999690055847,
+          0.1080000028014183
+        ]
+      },
+      "front_axis": "not_applicable",
+      "support_mode": "surface"
+    },
+    "r1pro_target_riser": {
+      "label": "R1Pro tabletop target riser",
+      "path": "${PCL_LOCAL_ASSETS}/r1pro/r1pro_target_riser.usda",
+      "tags": [
+        "r1pro",
+        "tabletop",
+        "target",
+        "riser"
+      ],
+      "metadata": {
+        "size_m": [
+          0.14399999380111694,
+          0.14100000262260437,
+          0.1080000028014183
+        ]
+      },
+      "front_axis": "not_applicable",
+      "support_mode": "surface"
+    },
+    "quanta_station_table": {
+      "label": "Quanta low assembly station",
+      "path": "${PCL_LOCAL_ASSETS}/quanta/quanta_station_table.usda",
+      "tags": [
+        "quanta",
+        "low",
+        "assembly",
+        "station"
+      ],
+      "metadata": {
+        "size_m": [
+          0.6800000071525574,
+          0.6299999952316284,
+          0.8230000138282776
+        ]
+      },
+      "front_axis": "not_applicable",
+      "support_mode": "floor"
+    },
+    "quanta_transfer_block": {
+      "label": "Quanta orange transfer block",
+      "path": "${PCL_LOCAL_ASSETS}/quanta/quanta_transfer_block.usda",
+      "tags": [
+        "quanta",
+        "orange",
+        "transfer",
+        "block"
+      ],
+      "metadata": {
+        "size_m": [
+          0.05000000074505806,
+          0.035999998450279236,
+          0.05400000140070915
+        ]
+      },
+      "front_axis": "not_applicable",
+      "support_mode": "surface"
+    },
+    "quanta_stack_base": {
+      "label": "Quanta blue stack base",
+      "path": "${PCL_LOCAL_ASSETS}/quanta/quanta_stack_base.usda",
+      "tags": [
+        "quanta",
+        "blue",
+        "stack",
+        "base"
+      ],
+      "metadata": {
+        "size_m": [
+          0.07500000298023224,
+          0.07400000095367432,
+          0.03700000047683716
+        ]
+      },
+      "front_axis": "not_applicable",
+      "support_mode": "surface"
+    },
+    "apartment_oak_desk": {
+      "path": "${PCL_LOCAL_ASSETS}/apartment/apartment_oak_desk.usda",
+      "label": "Light oak writing desk with slim legs and drawer",
+      "tags": [
+        "desk",
+        "office",
+        "table",
+        "writing"
+      ],
+      "support_mode": "floor",
+      "canonical_class": "furniture/surface/desk",
+      "front_axis": "-Y",
+      "metadata": {
+        "size_m": [
+          1.3600000143051147,
+          0.6200000047683716,
+          0.7699999809265137
+        ]
+      },
+      "provenance": {
+        "source_asset_id": "apartment_oak_desk",
+        "license_status": "original_demo_geometry",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "PCL apartment demo USD fixtures"
+      }
+    },
+    "apartment_desktop_computer": {
+      "path": "${PCL_LOCAL_ASSETS}/apartment/apartment_desktop_computer.usda",
+      "label": "Desktop monitor, keyboard and mouse set",
+      "tags": [
+        "monitor",
+        "keyboard",
+        "computer"
+      ],
+      "support_mode": "surface",
+      "canonical_class": "object/electronics",
+      "front_axis": "-Y",
+      "metadata": {
+        "size_m": [
+          0.4924999922513962,
+          0.3645000010728836,
+          0.38999998569488525
+        ]
+      },
+      "provenance": {
+        "source_asset_id": "apartment_desktop_computer",
+        "license_status": "original_demo_geometry",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "PCL apartment demo USD fixtures"
+      }
+    },
+    "apartment_mustard_sofa": {
+      "path": "${PCL_LOCAL_ASSETS}/apartment/apartment_mustard_sofa.usda",
+      "label": "Mustard fabric two-seat love seat",
+      "tags": [
+        "sofa",
+        "couch",
+        "mustard",
+        "loveseat"
+      ],
+      "support_mode": "floor",
+      "canonical_class": "furniture/seating/sofa",
+      "front_axis": "-Y",
+      "metadata": {
+        "size_m": [
+          1.9900000095367432,
+          0.8950000107288361,
+          0.8429999947547913
+        ]
+      },
+      "provenance": {
+        "source_asset_id": "apartment_mustard_sofa",
+        "license_status": "original_demo_geometry",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "PCL apartment demo USD fixtures"
+      }
+    },
+    "apartment_woven_rug": {
+      "path": "${PCL_LOCAL_ASSETS}/apartment/apartment_woven_rug.usda",
+      "label": "Terracotta patterned woven area rug, supports coffee table",
+      "tags": [
+        "rug",
+        "carpet",
+        "terracotta"
+      ],
+      "support_mode": "floor",
+      "canonical_class": "furniture/decoration/rug",
+      "front_axis": "not_applicable",
+      "metadata": {
+        "size_m": [
+          2.4600000381469727,
+          1.7699999809265137,
+          0.012000000104308128
+        ]
+      },
+      "provenance": {
+        "source_asset_id": "apartment_woven_rug",
+        "license_status": "original_demo_geometry",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "PCL apartment demo USD fixtures"
+      }
+    },
+    "apartment_oak_divider": {
+      "path": "${PCL_LOCAL_ASSETS}/apartment/apartment_oak_divider.usda",
+      "label": "L-shaped half-height oak partition cabinet",
+      "tags": [
+        "partition",
+        "divider",
+        "wood cabinet",
+        "half-height"
+      ],
+      "support_mode": "floor",
+      "canonical_class": "furniture/storage/cabinet",
+      "front_axis": "-Y",
+      "metadata": {
+        "size_m": [
+          2.587499976158142,
+          0.7749999761581421,
+          1.3300000429153442
+        ]
+      },
+      "provenance": {
+        "source_asset_id": "apartment_oak_divider",
+        "license_status": "original_demo_geometry",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "PCL apartment demo USD fixtures"
+      }
+    },
+    "apartment_west_window_trim": {
+      "path": "${PCL_LOCAL_ASSETS}/apartment/apartment_west_window_trim.usda",
+      "label": "Apartment west wall fitting with white-frame window and wall art",
+      "tags": [
+        "window",
+        "wall trim",
+        "white frame",
+        "wall art"
+      ],
+      "support_mode": "floor",
+      "canonical_class": "architecture/interior",
+      "front_axis": "+Y",
+      "metadata": {
+        "size_m": [
+          4.449999809265137,
+          0.20000000298023224,
+          2.440000057220459
+        ]
+      },
+      "provenance": {
+        "source_asset_id": "apartment_west_window_trim",
+        "license_status": "original_demo_geometry",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "PCL apartment demo USD fixtures"
+      }
+    },
+    "apartment_north_door_trim": {
+      "path": "${PCL_LOCAL_ASSETS}/apartment/apartment_north_door_trim.usda",
+      "label": "Apartment north wall fitting, wood door leaf and two framed pictures",
+      "tags": [
+        "door",
+        "wood door",
+        "pictures",
+        "wall art",
+        "wall trim"
+      ],
+      "support_mode": "floor",
+      "canonical_class": "architecture/interior",
+      "front_axis": "+Y",
+      "metadata": {
+        "size_m": [
+          5.550000190734863,
+          0.15850000455975533,
+          2.380000114440918
+        ]
+      },
+      "provenance": {
+        "source_asset_id": "apartment_north_door_trim",
+        "license_status": "original_demo_geometry",
+        "allowed_use_scope": "local_project_demo",
+        "attribution": "PCL apartment demo USD fixtures"
+      }
+    }
+  },
+  "a42_pick_assets": {
+    "pick_stand": "support",
+    "place_stand": "support",
+    "grasp_cube": "box",
+    "bench_pick_fixture": "support",
+    "bench_place_fixture": "support",
+    "bench_grasp_cube": "box",
+    "tabletop_blue_cube": "box",
+    "tabletop_spare_cube": "box",
+    "tabletop_push_piece": "push_piece",
+    "tabletop_push_goal": "push_goal",
+    "tabletop_stack_base": "stack_base",
+    "tabletop_blue_slot": "support",
+    "tabletop_orange_slot": "support",
+    "franka_compact_drawer": "fixture_drawer",
+    "franka_hinged_cabinet": "fixture_door",
+    "franka_button_indicator": "fixture_button",
+    "franka_keyed_socket": "fixture_socket",
+    "franka_keyed_peg": "insertion_peg",
+    "franka_compact_drawer_plum": "fixture_drawer",
+    "bench_grasp_cube_blue_short": "box",
+    "franka_keyed_socket_narrow": "fixture_socket",
+    "franka_keyed_peg_lime_narrow": "insertion_peg"
+  },
+  "catalogs": {
+    "synthesis": {
+      "path": "${PCL_NFS_ASSETS}/synthesis28_objects/catalog/objects.sqlite",
+      "entrypoint_roots": [
+        "${PCL_NFS_ASSETS}/synthesis28_objects/entrypoints"
+      ],
+      "allowed_use_scope": "internal_noncommercial_research"
+    }
+  },
+  "a42_quanta_assets": {
+    "tray_rack": "rack",
+    "quanta_tray": "tray",
+    "quanta_station_table": "station_table",
+    "quanta_transfer_block": "block",
+    "quanta_stack_base": "stack_base",
+    "franka_compact_drawer": "drawer"
+  },
+  "a42_demo": {
+    "renderer_python": "${PCL_RENDER_PYTHON}",
+    "renderer_runtime": "${PCL_RENDER_RUNTIME}",
+    "ffmpeg": "${PCL_FFMPEG}",
+    "resources": {
+      "factory_shell": "${PCL_NFS_ASSETS}/nvidia_usd_explorer_factory_20260904/extracted/Usd_Explorer/Samples/Examples/2023_2/Factory/SubUSDs/Factory_Shell_Adjust.usd",
+      "concrete_wall": "${PCL_NFS_ASSETS}/isaac_official_6.0.1/extracted/Assets/Isaac/6.0/Isaac/Environments/Modular_Warehouse/Props/Source/textures/t_concrete_foundation_Albedo.png",
+      "cream_stucco": "${PCL_NFS_ASSETS}/isaac_official_6.0.1/extracted/Assets/Isaac/6.0/Isaac/Materials/Textures/Patterns/nv_stucco_cream.jpg",
+      "warm_brick": "${PCL_NFS_ASSETS}/isaac_official_6.0.1/extracted/Assets/Isaac/6.0/Isaac/Materials/Textures/Patterns/nv_brick_red_stacked.jpg",
+      "polished_concrete": "${PCL_NFS_ASSETS}/isaac_official_6.0.1/extracted/Assets/Isaac/6.0/Isaac/Environments/Modular_Warehouse/Props/Source/textures/t_concrete_glossy_a_albedo.png",
+      "factory_concrete_floor": "${PCL_NFS_ASSETS}/isaac_official_6.0.1/extracted/Assets/Isaac/6.0/Isaac/Environments/Modular_Warehouse/Props/Source/textures/T_Concrete_Floor_D_Albedo.png",
+      "oak_flooring": "${PCL_NFS_ASSETS}/isaac_official_6.0.1/extracted/Assets/Isaac/6.0/Isaac/Materials/Textures/Patterns/nv_wood_boards_brown.jpg",
+      "light_laminate": "${PCL_NFS_ASSETS}/isaac_official_6.0.1/extracted/Assets/Isaac/6.0/Isaac/Materials/Textures/Patterns/nv_wood_laminate_tile_light.jpg",
+      "dark_laminate": "${PCL_NFS_ASSETS}/isaac_official_6.0.1/extracted/Assets/Isaac/6.0/Isaac/Materials/Textures/Patterns/nv_wood_laminate_tile_dark.jpg"
+    }
+  },
+  "a42_learning": {
+    "python_dependencies": "${PCL_TRAIN_DEPS}"
+  },
+  "a42_scene_preview": {
+    "renderer_python": "${PCL_RENDER_PYTHON}",
+    "renderer_runtime": "${PCL_RENDER_RUNTIME}"
+  },
+  "a42_franka_variants": {
+    "load_drawer": [
+      {
+        "fixture": "franka_compact_drawer",
+        "part": "bench_grasp_cube"
+      },
+      {
+        "fixture": "franka_compact_drawer_plum",
+        "part": "bench_grasp_cube_blue_short"
+      }
+    ],
+    "insert_peg": [
+      {
+        "fixture": "franka_keyed_socket",
+        "part": "franka_keyed_peg",
+        "placement_shift_bounds_m": [
+          -0.026,
+          -0.025
+        ]
+      },
+      {
+        "fixture": "franka_keyed_socket_narrow",
+        "part": "franka_keyed_peg_lime_narrow",
+        "placement_shift_bounds_m": [
+          -0.0174,
+          -0.0166
+        ]
+      }
+    ],
+    "floor_props": [
+      "synthesis28_objects:bf3a76f1ea46c739",
+      "synthesis28_objects:f3f7c3abb3507ce2"
+    ]
+  },
+  "a42_r1pro_assets": {
+    "r1pro_pick_pedestal": "pickup",
+    "r1pro_receive_pedestal": "receiving",
+    "r1pro_transfer_block": "block",
+    "r1pro_station_table": "station_table",
+    "r1pro_guide_socket": "socket",
+    "r1pro_stack_base": "stack_base",
+    "r1pro_transfer_peg": "peg",
+    "r1pro_low_station_table": "station_table",
+    "r1pro_source_riser": "pickup_riser",
+    "r1pro_target_riser": "target_riser",
+    "franka_compact_drawer": "drawer"
+  }
+}

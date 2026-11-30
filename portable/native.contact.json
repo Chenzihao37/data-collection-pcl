@@ -1,0 +1,6 @@
+{
+  "source_root": "${PCL_SOURCE_ROOT}",
+  "isaacsim": "${PCL_ISAAC_SIM}",
+  "python_env": "${PCL_ISAAC_ENV}",
+  "candidate": "${PCL_QUANTA_ROOT}"
+}

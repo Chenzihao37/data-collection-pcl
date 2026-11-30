@@ -1,0 +1,14 @@
+{
+  "source_root": "${PCL_SOURCE_ROOT}",
+  "isaacsim": "${PCL_ISAAC_SIM}",
+  "python_env": "${PCL_ISAAC_ENV}",
+  "candidate": "${PCL_QUANTA_ROOT}",
+  "project": "${PCL_PROJECT}",
+  "recording": "${PCL_RECORDING}",
+  "output": "${PCL_RUNTIME}/runs",
+  "host": "127.0.0.1",
+  "port": 19142,
+  "legacy_runtime": "${PCL_LEGACY_RUNTIME}",
+  "og_python_env": "${PCL_OG_ENV}",
+  "record_native_video": true
+}

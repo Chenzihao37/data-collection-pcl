@@ -1,0 +1,4 @@
+extend = "../../../pyproject.toml"
+src = ["../../..", ".."]
+# The imported scene engine is validated byte for byte against isaac_scene/core.lock.json.
+extend-exclude = ["isaac_scene/core"]

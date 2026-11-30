@@ -1,0 +1,6 @@
+{
+  "desk/*": "assembly_workbench",
+  "table/*": "assembly_workbench",
+  "sofa/*": "apartment_mustard_sofa",
+  "toy_block/*": "tabletop_blue_cube"
+}

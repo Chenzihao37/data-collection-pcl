@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+/artifacts/
+/build_receipt.json
+/portable/.pcl-state/
+/portable/host.env
