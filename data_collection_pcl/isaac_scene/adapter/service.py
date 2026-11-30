@@ -184,7 +184,7 @@ class SceneService:
 
     def validate_request(self, op, arguments):
         validate(op, arguments)
-        if "scene_id" in arguments:
+        if "scene_id" in arguments and op != "demo_export_video":
             self.scene(arguments["scene_id"])
         if "layout" in arguments:
             layout, factor = normalize_layout(arguments["layout"])

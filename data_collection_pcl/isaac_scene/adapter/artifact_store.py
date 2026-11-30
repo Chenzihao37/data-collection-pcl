@@ -72,7 +72,7 @@ def publish_artifact(root, ident, kind, data, files, *, expected_hashes=None):
     directory.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with TemporaryDirectory(prefix=".artifact-", dir=directory.parent) as staging:
         payload = Path(staging) / "payload"
-        payload.mkdir(mode=0o700)
+        payload.mkdir()
         inventory = {}
         for name, source in sorted(files.items()):
             target = _file(payload, name)

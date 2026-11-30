@@ -17,6 +17,7 @@ from unittest.mock import AsyncMock, patch
 
 import build_release
 from build_release import portable_member
+from artifact_store import publish_artifact
 from catalog import Catalog
 from contracts import ENDPOINT, IMPLEMENTATION, output_schema, tool_specs, validate
 from demo_video import prepare_video
@@ -261,6 +262,45 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         result = self.service.query("asset_search", {"query": "table"})
         self.assertEqual(result["assets"][0]["asset_id"], "bench")
         self.assertNotIn("path", result["assets"][0])
+
+    async def test_video_admission_uses_artifacts_without_the_source_ledger(self):
+        from data_collection_pcl.recording_artifact import publish_recording
+
+        root = Path(self.temp.name)
+        scene_id = "a" * 32
+        recording_id = "native-quanta-" + "b" * 12
+        stage, layout = root / "bench.usda", root / "layout.json"
+        layout.write_text(json.dumps(LAYOUT))
+        publish_artifact(self.service.scene_artifacts, scene_id, "scene",
+                         {"state": "solved", "checks": {"dependencies": "pass", "support": "pass"}},
+                         {"scene.usda": stage, "layout.json": layout})
+        capture = root / "measured" / "native_scene"
+        capture.mkdir(parents=True)
+        (capture / "scene.usdc").touch()
+        (capture / "scene.json").write_text("{}")
+        trace = b"measured pose bytes"
+        (capture / "scene-cross-table-drawer.jsonl").write_bytes(trace)
+        execution = {"recording_name": "scene-cross-table-drawer", "recording_id": recording_id,
+                     "scene_id": scene_id, "scene_sha256": hashlib.sha256(stage.read_bytes()).hexdigest(),
+                     "closure_m": .004, "support_after_close_frames": 50,
+                     "passed": True, "contact_grasp_validated": True, "object_attachment_created": False,
+                     "runtime_object_pose_writes": 0, "recording_sha256": hashlib.sha256(trace).hexdigest()}
+        record = {"tool_id": "a42.quanta.load_drawer_between_stations", "caller_id": "source/attempt",
+                  "arguments": {"scene_id": scene_id}, "result": {"status": "succeeded",
+                      "outputs": {"stopped": True, "execution": execution}}}
+        publish_recording(self.service.recording_artifacts, capture.parent, record)
+        capture.rename(root / "offline-capture")
+        self.service.config["a42_demo"] = {name: str(root) for name in (
+            "renderer_python", "renderer_runtime", "ffmpeg")}
+        arguments = {"scene_id": scene_id, "recording_id": recording_id}
+        ctx = context("demo_export_video")
+        with patch.object(self.service, "run", new_callable=AsyncMock):
+            accepted = await Operation(self.service, "demo_export_video").start(ToolRequest(arguments), ctx, Events())
+            await self.service.tasks[accepted.details["job_id"]]
+        data = json.loads((self.service.root / accepted.details["job_id"] / "request.json").read_text())
+        self.assertEqual(self.service.db.execute("SELECT COUNT(*) FROM scenes").fetchone()[0], 0)
+        self.assertNotIn("source_dir", data)
+        self.assertEqual(data["video"]["trace_sha256"], execution["recording_sha256"])
 
     async def test_restyle_replays_zero_seed_and_reserves_distinct_automatic_draws(self):
         source = {**LAYOUT, "walls": {"height_m": 2.8, "sides": ["back"]},
