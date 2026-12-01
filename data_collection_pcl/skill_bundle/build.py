@@ -1,4 +1,4 @@
-"""Build real, content-pinned Node archives and an installable A42 Skill v2 bundle."""
+"""Build real, content-pinned Node archives and an installable Data Collection-PCL Skill v2 bundle."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tarfile
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import yaml
 from scene_profile import make_contact_profile, make_profiles, make_training_profile, scene_node
@@ -45,13 +46,24 @@ def archive_tree(source, target):
 
 
 def node_artifact(name, tree, version):
-    inventory = {str(p.relative_to(tree)): sha(p) for p in sorted(tree.rglob("*")) if p.is_file()}
-    digest = hashlib.sha256(json.dumps(inventory, sort_keys=True).encode()).hexdigest()
-    (tree / "source-manifest.json").write_text(json.dumps(inventory, indent=2) + "\n")
-    artifact_id = f"{name}-{version}-{digest[:12]}-linux-x86_64"
+    manifest = tree / "source-manifest.json"
+    inventory = {
+        str(path.relative_to(tree)): sha(path)
+        for path in sorted(tree.rglob("*"))
+        if path.is_file() and path != manifest
+    }
+    manifest.write_text(json.dumps(inventory, indent=2) + "\n")
+    artifact_id = f"{name}-{version}-linux-x86_64"
     archive = STATE / "artifacts" / (artifact_id + ".tar.gz")
-    if not archive.exists():
-        archive_tree(tree, archive)
+    with TemporaryDirectory(prefix=".node-build-", dir=archive.parent) as staging:
+        candidate = Path(staging) / archive.name
+        archive_tree(tree, candidate)
+        checksum = sha(candidate)
+        try:
+            os.link(candidate, archive)
+        except FileExistsError:
+            if sha(archive) != checksum:
+                raise ValueError(f"Node archive {artifact_id} already contains different bytes. Use a new version.")
     return dict(
         artifact_id=artifact_id,
         version=version,
@@ -59,7 +71,7 @@ def node_artifact(name, tree, version):
         arch="x86_64",
         artifact_type="directory_tar_gz",
         entrypoint=name,
-        sha256=sha(archive),
+        sha256=checksum,
     ), archive
 
 
@@ -81,7 +93,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--core-source", type=Path, default=ADAPTER.parent.parent.parent,
                         help="PhyAgentOS Core source checkout containing scripts/package_skill.py")
-    parser.add_argument("--version", default="0.9.122")
+    parser.add_argument("--version", default="0.9.128")
     parser.add_argument("--build-name", required=True)
     parser.add_argument("--gateway-port", type=int, default=19143,
                         choices=range(1024, 65536), metavar="PORT")
@@ -104,20 +116,13 @@ def main():
     work = STATE / "build" / args.build_name
     work.mkdir(parents=True, exist_ok=False)
     (STATE / "artifacts").mkdir(exist_ok=True)
+    lock_gateway = json.loads((ROOT / "gateway.lock.json").read_text())
     gateway_source = STATE / "upstream/gateway" / ("adapter-forge-gateway-" + GATEWAY_COMMIT)
     node_python = STATE / "node_env/bin/python"
     if not node_python.is_file():
         raise RuntimeError("Prepare the isolated Python 3.12 node environment first")
-    gateway = work / "nodes/a42_gateway"
-    provider = work / "nodes/a42_provider"
-    (gateway / "source").mkdir(parents=True)
+    provider = work / "nodes/pcl_robot_provider"
     (provider / "source").mkdir(parents=True)
-    shutil.copytree(
-        gateway_source,
-        gateway / "source/gateway",
-        ignore=shutil.ignore_patterns(".git", ".venv*", "__pycache__", "*.pyc", "tests", ".github"),
-    )
-    launcher(gateway / "a42_gateway", "gateway/main.py")
     for filename in ("provider.py", "demo_worker.py"):
         shutil.copyfile(ROOT / filename, provider / "source" / filename)
     # Reuse the exact protocol implementation shipped with this pinned Gateway.
@@ -139,9 +144,8 @@ def main():
     shutil.copyfile(ADAPTER / "config.example.json", adapter_copy / "config.example.json")
     shutil.copyfile(core_source / "LICENSE", provider / "LICENSE.a42-adapter")
     shutil.copyfile(gateway_source / "LICENSE", provider / "LICENSE.forge-tool")
-    launcher(provider / "a42_provider", "provider.py")
-    lock_gateway, archive_gateway = node_artifact("a42_gateway", gateway, "1.1.1-a42.2")
-    lock_provider, archive_provider = node_artifact("a42_provider", provider, args.version)
+    launcher(provider / "pcl_robot_provider", "provider.py")
+    lock_provider, archive_provider = node_artifact("pcl_robot_provider", provider, args.version)
 
     sys.path[:0] = [str(ADAPTER.parent), str(core_source)]
     from data_collection_pcl.contracts import (
@@ -219,8 +223,8 @@ def main():
                 nodes=[
                     dict(
                         id="gateway",
-                        path="${FORGE_RUNTIME_BIN}/a42_gateway",
-                        args="--config ${PAOS_SKILL_ROOT}/profiles/" + name + "/gateway.yaml",
+                        path="${FORGE_RUNTIME_BIN}/gateway",
+                        args="--config gateway.yaml",
                         inputs={
                             "tick": "dora/timer/millis/100",
                             "provider/to_gateway": {
@@ -232,7 +236,7 @@ def main():
                     ),
                     dict(
                         id="provider",
-                        path="${FORGE_RUNTIME_BIN}/a42_provider",
+                        path="${FORGE_RUNTIME_BIN}/pcl_robot_provider",
                         args=f"--mode {mode} --profile {profile} --private-port 19144"
                         + (" --contact-pick" if contact_pick else ""),
                         inputs={
@@ -251,25 +255,29 @@ def main():
                 dataflow=f"profiles/{name}/dataflow.yaml",
                 startup_timeout_s=45 if mode == "demo" else 900,
                 required_tools=[row["tool_id"] for row in tools],
-                required_binaries=["a42_gateway", "a42_provider"],
+                required_binaries=["gateway", "pcl_robot_provider"],
                 required_assets=[f"profiles/{name}/gateway.yaml"],
             )
-    locks = dict(a42_gateway=lock_gateway, a42_provider=lock_provider)
-    archives = dict(a42_gateway=str(archive_gateway), a42_provider=str(archive_provider))
+    locks = dict(gateway=lock_gateway, pcl_robot_provider=lock_provider)
+    archives = dict(pcl_robot_provider=str(archive_provider))
     if args.with_scenes or args.scene_deployment:
         dependencies = args.scene_node_deps.resolve(strict=True) if args.scene_node_deps else None
         scene_source = ADAPTER / "isaac_scene"
+        deployment = json.loads(args.scene_deployment.read_text()) if args.scene_deployment else {}
+        real2sim = deployment.get("real2sim")
         node, scene_tools = scene_node(work, scene_source, gateway_source, node_python, dependencies, ROOT,
-                                      training=args.with_training)
-        scene_lock, scene_archive = node_artifact("isaac_scene_provider", node, args.version)
-        locks["isaac_scene_provider"] = scene_lock
-        archives["isaac_scene_provider"] = str(scene_archive)
-        configured_demo = args.with_scenes or bool(json.loads(args.scene_deployment.read_text()).get("a42_demo"))
+                                      training=args.with_training,
+                                      real2sim_models=real2sim["models"] if real2sim else None)
+        scene_lock, scene_archive = node_artifact("pcl_scene_provider", node, args.version)
+        locks["pcl_scene_provider"] = scene_lock
+        archives["pcl_scene_provider"] = str(scene_archive)
+        configured_demo = args.with_scenes or bool(deployment.get("a42_demo"))
         robot_specs = {"franka": [tool_spec(tool) for tool in sorted(FRANKA_SCENE_TOOLS)],
                        "team": [tool_spec(tool) for tool in (CATALOG_TOOL, SIM_TOOL, TEAM_TOOL)],
                        "quanta": [tool_spec(tool) for tool in sorted(QUANTA_SCENE_TOOLS)],
                        "r1pro": [tool_spec(tool) for tool in sorted(R1_SCENE_TOOLS)]}
-        scene_profiles = make_profiles(bundle, profiles, scene_tools, robot_specs, configured_demo=configured_demo)
+        scene_profiles = make_profiles(bundle, profiles, scene_tools, robot_specs, configured_demo=configured_demo,
+                                       real2sim=bool(real2sim))
         scene_profiles += (make_contact_profile(bundle, profiles, scene_tools),)
         if args.with_training:
             scene_profiles += (make_training_profile(bundle, profiles, scene_tools),)
@@ -281,7 +289,7 @@ def main():
                for name in scene_profiles)],
             env={**os.environ, "PYTHONPATH": str(gateway_source / "src")}, check=True,
         )
-    description = "Pengcheng A42 Isaac Sim robot actions through Forge and Dora"
+    description = "Data Collection-PCL robot actions in Isaac Sim through Forge and Dora"
     if args.with_scenes or args.scene_deployment:
         description += ", generated scenes, manipulation and Quanta video export"
     if args.with_training:

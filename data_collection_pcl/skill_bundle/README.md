@@ -7,7 +7,7 @@ English | [简体中文](README_zh.md)
 
 `data-collection-pcl` is an installable manifest-v2 Skill managed by the unchanged
 PhyAgentOS Core. It uses real Dora 0.4.1, the pinned official Forge Gateway
-source, and an A42 Endpoint provider. Core, robot controllers, models, and the
+source, and a PCL robot Endpoint provider. Core, robot controllers, models, and the
 running video exporter are not edited.
 
 The original 0.4.0 validation covered official packaging, Skill installation, two Node
@@ -25,7 +25,7 @@ AgentTask verdict are outside this acceptance scope.
 
 | Item | Implementation |
 | --- | --- |
-| Production Dora Nodes | Two: `a42_gateway` (upstream source launcher), `a42_provider` |
+| Production Dora Nodes | The shared `gateway` and `pcl_robot_provider` for robot-only profiles |
 | Auxiliary process | One private execution service per active profile; CPU plant or the existing native adapter |
 | Tool support | Gateway and Endpoint provider; Query and Action |
 | Endpoint count | One active `a42.<robot>` per profile; nine selectable logical IDs; Gateway has zero business Endpoints |
@@ -44,7 +44,7 @@ AgentTask verdict are outside this acceptance scope.
 | r1pro | move_forward, turn, move_eef, set_gripper | 5 |
 | drone_demo | move_relative | 2 |
 
-Bindings: `a42.<robot>.<operation>` → `a42.<robot>` / operation → `a42_provider`.
+Bindings: `a42.<robot>.<operation>` → `a42.<robot>` / operation → `pcl_robot_provider`.
 `a42.get_state` binds to the selected robot's Endpoint / `get_state`.
 The transport is real `forge.tool.endpoint/v1alpha1` in Arrow ToolMessage.
 Both Dora control-message inputs explicitly use queue capacity 256 to retain

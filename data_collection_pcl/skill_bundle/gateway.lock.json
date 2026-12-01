@@ -1,0 +1,9 @@
+{
+  "artifact_id": "gateway-1.1.0-linux-x86_64",
+  "version": "1.1.0",
+  "platform": "linux",
+  "arch": "x86_64",
+  "artifact_type": "executable_tar_gz",
+  "entrypoint": "gateway",
+  "sha256": "bb42c141b299a854fed2ff31f20be5b83551c7c47a30bce06fccd717da202387"
+}

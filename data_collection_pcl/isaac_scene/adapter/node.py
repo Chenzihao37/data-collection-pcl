@@ -29,10 +29,13 @@ from service import Operation, SceneService
 
 
 def make_handler(service, *, include_demo=False, include_training=False, include_quanta_route=False,
-                 include_contact=False, include_photo=False):
+                 include_contact=False, include_photo=False, include_real2sim=False):
+    models = service.config["real2sim"]["models"] if include_real2sim else ()
     operations = {item["operation"] for item in tool_specs(include_demo=include_demo, include_training=include_training,
                                                            include_quanta_route=include_quanta_route,
-                                                           include_contact=include_contact, include_photo=include_photo)}
+                                                           include_contact=include_contact, include_photo=include_photo,
+                                                           include_real2sim=include_real2sim,
+                                                           real2sim_models=models)}
     descriptor = ToolEndpointDescriptor(protocol_version=PROTOCOL, endpoint_id=ENDPOINT,
         operations=tuple(ToolOperationDescriptor(name=op, semantics="query" if op in QUERIES else "action",
             cancellable=op not in QUERIES, status_supported=op not in QUERIES,
@@ -59,7 +62,7 @@ class SceneBinding(DoraToolEndpointBinding):
 
 
 async def run(config, *, include_demo=False, include_training=False, include_quanta_route=False, include_contact=False,
-              include_photo=False):
+              include_photo=False, include_real2sim=False):
     from dora import Node
     from forge_msgs import ToolMessage
     os.umask(0o077)
@@ -67,9 +70,12 @@ async def run(config, *, include_demo=False, include_training=False, include_qua
     if include_training and "a42_learning" not in service.config:
         await service.close()
         raise ValueError("Set a42_learning in the scene deployment before starting training")
+    if include_real2sim and "real2sim" not in service.config:
+        await service.close()
+        raise ValueError("Set real2sim in the scene deployment before starting the Real2Sim profile")
     handler = make_handler(service, include_demo=include_demo, include_training=include_training,
                            include_quanta_route=include_quanta_route, include_contact=include_contact,
-                           include_photo=include_photo)
+                           include_photo=include_photo, include_real2sim=include_real2sim)
     node = Node()
 
     async def publish(batch):
@@ -156,6 +162,7 @@ if __name__ == "__main__":
     parser.add_argument("--quanta-route-tools", action="store_true")
     parser.add_argument("--contact-tools", action="store_true")
     parser.add_argument("--photo-tools", action="store_true")
+    parser.add_argument("--real2sim-tools", action="store_true")
     args = parser.parse_args()
     if args.smoke_test:
         if not args.isaac_python:
@@ -172,4 +179,4 @@ if __name__ == "__main__":
     else:
         asyncio.run(run(args.config, include_demo=args.demo_tools, include_training=args.training_tools,
                         include_quanta_route=args.quanta_route_tools, include_contact=args.contact_tools,
-                        include_photo=args.photo_tools))
+                        include_photo=args.photo_tools, include_real2sim=args.real2sim_tools))

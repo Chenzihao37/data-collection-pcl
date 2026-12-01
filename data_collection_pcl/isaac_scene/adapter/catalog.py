@@ -109,6 +109,22 @@ class Catalog:
     def _registry(self, asset_id=None):
         result = []
         entries = self.registry
+        root = Path(self.config["work_root"]) if self.config.get("real2sim") else None
+        if root is not None and (root / "ledger.sqlite").is_file() and (
+            asset_id is None or asset_id.startswith("real2sim_")
+        ):
+            query = ("SELECT real2sim_assets.id, asset FROM real2sim_assets JOIN jobs "
+                     "ON jobs.id=real2sim_assets.job WHERE jobs.phase='completed'")
+            parameters = ()
+            if asset_id is not None:
+                query += " AND real2sim_assets.id=?"
+                parameters = (asset_id,)
+            generated = read_rows(root / "ledger.sqlite", query + " ORDER BY real2sim_assets.id", parameters)
+            entries = dict(entries)
+            for row in generated:
+                asset = json.loads(row["asset"])
+                asset["path"] = self._path(asset["path"], [root])
+                entries[row["id"]] = asset
         if asset_id is not None:
             value = entries.get(asset_id)
             photo = self.config.get("photo_runtime")

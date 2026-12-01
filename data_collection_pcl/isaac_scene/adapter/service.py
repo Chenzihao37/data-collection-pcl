@@ -42,6 +42,7 @@ from forge_tool import (
 )
 from jsonschema import Draft202012Validator
 from lifecycle import JOB_MARKER, JobProcesses
+from real2sim import ASSET_PREFIX, GPU_OPERATIONS, TOOLS as REAL2SIM_TOOLS, InputError, resolve_inputs
 from room_plan import room_plan
 from room_variants import sample as sample_appearance
 from scene_scale import SceneScaleError, normalize_layout
@@ -78,6 +79,12 @@ def deliver_files(directory, target, names):
             for name in names if (directory / name).is_file()}
 
 
+REAL2SIM_OPERATIONS = {*REAL2SIM_TOOLS, "asset_texture"}
+GPU_ACTIONS = {"photo_match", "scene_render", "demo_export_video", "train_franka", "contact_workcell", *GPU_OPERATIONS}
+NO_CRASH_UPLOAD = {"OMNI_CRASHREPORTER_ENABLED": "0", "OMNI_CRASHREPORTER_SKIPOLDDUMPUPLOAD": "1",
+                   "OMNI_CRASHREPORTER_URL": ""}
+
+
 class SceneService:
     def __init__(self, config_path):
         self.config_path = Path(config_path).resolve()
@@ -100,6 +107,7 @@ class SceneService:
           CREATE TABLE IF NOT EXISTS scenes (id TEXT PRIMARY KEY, parent TEXT, layout TEXT, job TEXT);
           CREATE TABLE IF NOT EXISTS artifacts (id TEXT PRIMARY KEY, job TEXT, name TEXT, role TEXT, size INT, sha TEXT);
           CREATE TABLE IF NOT EXISTS appearance_draws (job TEXT PRIMARY KEY, template TEXT, family TEXT, recipe TEXT);
+          CREATE TABLE IF NOT EXISTS real2sim_assets (id TEXT PRIMARY KEY, job TEXT NOT NULL, asset TEXT NOT NULL);
         """)
         # Never rerun an interrupted job implicitly. Old provider instance cannot
         # attest that a previous side effect completed; reconcile as unknown.
@@ -310,6 +318,9 @@ class SceneService:
         photo = self.config.get("photo_runtime")
         if op == "photo_match" and photo is None:
             raise ToolEndpointError(error("PHOTO_WORKSPACE_NOT_CONFIGURED"))
+        real2sim = self.config.get("real2sim")
+        if op in REAL2SIM_OPERATIONS and real2sim is None:
+            raise ToolEndpointError(error("REAL2SIM_WORKSPACE_NOT_CONFIGURED"))
         try:
             self.validate_request(op, request.arguments)
             source = None
@@ -332,6 +343,13 @@ class SceneService:
         fingerprint, old = self.check_identity(op, request.arguments, context.execution_key)
         if old:
             return ToolAccepted(details={"job_id": old["id"], "reused": True})
+        if op in REAL2SIM_OPERATIONS:
+            try:
+                files = resolve_inputs(op, request.arguments, real2sim, self.db, self.root)
+            except InputError as exc:
+                raise ToolEndpointError(error(str(exc))) from None
+            except (OSError, KeyError, ValueError):
+                raise ToolEndpointError(error("REAL2SIM_INPUT_UNAVAILABLE")) from None
         if len(self.tasks) >= 8:
             raise ToolEndpointError(error("QUEUE_FULL"))
         if op == "scene_restyle":
@@ -355,6 +373,11 @@ class SceneService:
         data = {"operation": op, "arguments": request.arguments, "job_dir": str(directory)}
         if op == "photo_match":
             data["photo"] = str(shutil.copyfile(image, directory / f"reference{image.suffix}"))
+            if real2sim:
+                with Path(data["photo"]).open("rb") as image_copy:
+                    data["photo_sha256"] = hashlib.file_digest(image_copy, "sha256").hexdigest()
+        if op in REAL2SIM_OPERATIONS:
+            data["real2sim_files"] = files
         if video is not None:
             data["video"] = video
         if source is not None:
@@ -395,7 +418,7 @@ class SceneService:
                 await self.checkpoint(job, deadline)
             async with self.slots:
                 await self.checkpoint(job, deadline, delay=0)
-                if op in {"photo_match", "scene_render", "demo_export_video", "train_franka", "contact_workcell"}:
+                if op in GPU_ACTIONS:
                     gpu = Path(self.config["gpu_lock"]).open("a+")
                     while True:
                         try:
@@ -414,6 +437,13 @@ class SceneService:
                 env = worker_environment()
                 env.update({"PYTHONNOUSERSITE": "1", "CUDA_VISIBLE_DEVICES": str(self.config.get("gpu_index", 0)),
                             JOB_MARKER: job})
+                if self.config.get("real2sim"):
+                    env.update(NO_CRASH_UPLOAD)
+                if op in REAL2SIM_OPERATIONS:
+                    runtime = self.config["real2sim"]
+                    argv = [runtime["geometry_python"], "-B", str(Path(__file__).with_name("real2sim_worker.py")),
+                            "--config", str(self.config_path), "--request", str(directory / "request.json")]
+                    env.update(OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="2")
                 photo = self.config.get("photo_runtime")
                 if op == "photo_match":
                     source = Path(__file__).resolve().parents[1]
@@ -464,7 +494,10 @@ class SceneService:
                 if process.returncode != 0:
                     raise RuntimeError("worker failed; see private job log")
                 result = json.loads((directory / "result.json").read_text())
-                phase, code = "completed", None
+                if op in REAL2SIM_OPERATIONS and "error" in result:
+                    phase, code = "failed", result["error"]
+                else:
+                    phase, code = "completed", None
         except asyncio.CancelledError:
             phase, code = "cancelled", None
         except TimeoutError:
@@ -512,6 +545,8 @@ class SceneService:
     def publish(self, job, op, result):
         """Commit identities, artifacts and result together, without yielding."""
         directory = self.root / job
+        if op in REAL2SIM_OPERATIONS:
+            return self.publish_real2sim(job, op, directory, result)
         scene_id = result.get("scene_id") or uuid.uuid4().hex
         if op in {"scene_build", "scene_edit", "scene_restyle", "scene_solve"}:
             request = json.loads((directory / "request.json").read_text())["arguments"]
@@ -531,18 +566,14 @@ class SceneService:
         for name, role in entries:
             path = directory / name
             if path.is_file():
-                with path.open("rb") as content:
-                    digest = hashlib.file_digest(content, "sha256").hexdigest()
-                item = {"artifact_id": uuid.uuid4().hex, "role": role, "size_bytes": path.stat().st_size,
-                        "sha256": digest}
-                self.db.execute("INSERT INTO artifacts VALUES (?,?,?,?,?,?)", (item["artifact_id"], job,
-                    name, role, item["size_bytes"], item["sha256"]))
-                artifacts.append(item)
+                artifacts.append(self.record_artifact(job, directory, name, role))
         outputs = {"scene_id": scene_id, "artifacts": artifacts, "delivery_scope": "review_scene"}
         if op in {"photo_match", "scene_render"} and (photo := self.config.get("photo_runtime")):
             destination = Path(photo["results"]) / job
             if op == "photo_match":
                 delivered = deliver_files(directory, destination, ["summary.json", "match-preview.png"])
+                if self.config.get("real2sim"):
+                    self.publish_photo_masks(job, directory, result["objects"])
                 outputs = {**result, "artifacts": artifacts, "report_path": delivered["summary.json"],
                            "preview_path": delivered.get("match-preview.png")}
             else:
@@ -566,6 +597,51 @@ class SceneService:
                        **{key: result[key] for key in ("robot", "task", "passed")},
                        "measurements": {key: value for key, value in result.items()
                                         if key not in {"robot", "task", "passed"}}}
+        Draft202012Validator(output_schema(op)).validate(outputs)
+        return outputs
+
+    def record_artifact(self, job, directory, name, role):
+        path = (directory / name).resolve(strict=True)
+        if not path.is_relative_to(directory) or not path.is_file():
+            raise ValueError("Artifact escapes its job directory")
+        with path.open("rb") as content:
+            digest = hashlib.file_digest(content, "sha256").hexdigest()
+        item = {"artifact_id": uuid.uuid4().hex, "role": role, "size_bytes": path.stat().st_size, "sha256": digest}
+        self.db.execute("INSERT INTO artifacts VALUES (?,?,?,?,?,?)", (item["artifact_id"], job,
+                        name, role, item["size_bytes"], digest))
+        return item
+
+    def publish_photo_masks(self, job, directory, objects):
+        masks = json.loads((directory / "acdc_output/pcl_masks.json").read_text())["objects"]
+        by_label = {row["label"]: row["mask"] for row in masks}
+        for item in objects:
+            mask = by_label[item["label"]]
+            if Path(mask).name != mask:
+                raise ValueError("Invalid mask filename")
+            artifact = self.record_artifact(job, directory, f"acdc_output/{mask}", "segment_mask")
+            item["mask_artifact_id"] = artifact["artifact_id"]
+
+    def publish_real2sim(self, job, op, directory, result):
+        files = result["file_roles"]
+        artifacts = [{**self.record_artifact(job, directory, name, role), "name": name,
+                      "path": str(directory / name)} for name, role in files.items()]
+        outputs = {key: value for key, value in result.items() if key != "file_roles"}
+        outputs["artifacts"] = artifacts
+        if op == "asset_register":
+            asset_id = ASSET_PREFIX + job
+            receipt = json.loads((directory / "receipt.json").read_text())
+            metrics = receipt["metrics"]
+            source = Path(metrics["usd_path"]).resolve(strict=True)
+            if not source.is_relative_to(self.root):
+                raise ValueError("Converted asset escapes the registry workspace")
+            asset = {"path": str(source), "label": result["label"], "tags": metrics["tags"],
+                     "support_mode": result["support_mode"], "metadata": {"size_m": result["size_m"], "bottom_z_m": 0.},
+                     "provenance": {"source_asset_id": metrics["conversion_run_id"],
+                                    "license_status": "operator_supplied_or_generated",
+                                    "allowed_use_scope": "operator_local_review",
+                                    "attribution": "Real2Sim conversion receipt " + metrics["conversion_run_id"]}}
+            self.db.execute("INSERT INTO real2sim_assets VALUES (?,?,?)", (asset_id, job, json.dumps(asset)))
+            outputs["asset_id"] = asset_id
         Draft202012Validator(output_schema(op)).validate(outputs)
         return outputs
 
