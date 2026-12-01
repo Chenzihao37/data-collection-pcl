@@ -8,16 +8,16 @@
 [Skill 指令](data_collection_pcl/skill_bundle/SKILL.md)和
 [构建部署指南](data_collection_pcl/skill_bundle/PUBLISHING_zh.md)位于 `data_collection_pcl/` 下，
 同目录也包含节点源码和测试。
-构建产出一个 manifest v2 Skill 原包和三个独立的 Node 原包，由 Core 安装器安装。已审核资产库、
-原机器人控制器和 Isaac Sim 由部署环境提供。
+完整构建产出一个 manifest v2 Skill 原包和两个业务 Node 原包，由 Core 安装器安装。Skill 锁定平台
+已发布的公共 `gateway` 1.1.0。已审核资产库、原机器人控制器和 Isaac Sim 由部署环境提供。
 
 ## Node 接口
 
 | 入口 | Dora 输入与输出 | Tool 职责 |
 | --- | --- | --- |
-| `a42_gateway` | `tick` 和节点回执输入，Tool 请求输出 | 固定版本的 Forge Gateway，按 profile 提供 HTTP Tool API |
-| `a42_provider` | `tick`、`from_gateway` → `to_gateway` | 按 profile 提供 `a42.*` 状态、操纵和场景执行工具 |
-| `isaac_scene_provider` | `heartbeat`、`from_gateway` → `to_gateway` | 场景、资产和制品查询，场景操作、视频导出和训练 |
+| `gateway`（平台依赖） | `tick` 和节点回执输入，Tool 请求输出 | 公共 Forge Gateway，读取 Skill 各 profile 随包发布的 `gateway.yaml` |
+| `pcl_robot_provider` | `tick`、`from_gateway` → `to_gateway` | 按 profile 提供 `a42.*` 状态、操纵和场景执行工具 |
+| `pcl_scene_provider` | `heartbeat`、`from_gateway` → `to_gateway` | 场景、资产和制品查询，场景操作、视频导出和训练 |
 
 构建生成的 profile 包含确切的 Dora 连线和 Gateway ToolSpec。验收版本使用 Core 1.2.0、
 Forge 1 和 Dora 0.4.1。
@@ -40,7 +40,7 @@ export A42_CORE_PYTHON="$(command -v python)"
 
 python "$PCL_SKILL_SOURCE/bootstrap.py" --state "$A42_BUILD_STATE" --python312 /absolute/path/to/python3.12
 python "$PCL_SKILL_SOURCE/build.py" --core-source "$PCL_CORE_SOURCE" \
-  --version 0.9.122 --build-name pcl-review --gateway-port 20073 \
+  --version 0.9.128 --build-name pcl-review --gateway-port 20073 \
   --resolver registry --with-scenes --with-training
 python "$PCL_SKILL_SOURCE/install.py" --receipt "$A42_BUILD_STATE/build_receipt.json"
 bash "$PCL_SKILL_SOURCE/paos.sh" skill inspect data-collection-pcl

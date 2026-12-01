@@ -1,4 +1,4 @@
-"""Prepare local A42 Node forms and a SHA-bound Skill evidence form."""
+"""Prepare local Data Collection-PCL Node forms and a SHA-bound Skill evidence form."""
 
 from __future__ import annotations
 
@@ -13,10 +13,12 @@ from pathlib import Path
 import yaml
 
 NODES = {
-    "a42_gateway": ("adapter", "adapter-pcl-forge-gateway", "PCL Forge Gateway"),
-    "a42_provider": ("adapter", "adapter-pcl-robot", "PCL 机器人节点"),
-    "isaac_scene_provider": ("operator", "operator-pcl-isaac-scene", "PCL 场景与录像节点"),
+    "pcl_robot_provider": ("adapter", "adapter-pcl-robot", "PCL 机器人节点"),
+    "pcl_scene_provider": ("operator", "operator-pcl-isaac-scene", "PCL 场景与录像节点"),
 }
+
+# Accept earlier build receipts when regenerating their original forms.
+NODES["isaac_scene_provider"] = NODES["pcl_scene_provider"]
 
 PROFILE_LABELS = {
     "scene-review": "Isaac Sim 场景生成",
@@ -43,8 +45,9 @@ def node_forms(bundle, manifest, receipt, output, github_url):
     if locks != receipt["node_locks"]:
         raise ValueError("Skill and build receipt contain different Node locks")
     forms = {}
-    for name, lock in locks.items():
-        archive = bundle.with_name(Path(receipt["nodes"][name]).name)
+    for name, package in receipt["nodes"].items():
+        lock = locks[name]
+        archive = bundle.with_name(Path(package).name)
         if sha256(archive) != lock["sha256"]:
             raise ValueError(f"Original archive differs from the Node lock for {name}")
         node_type, repository, display_name = NODES[name]

@@ -11,11 +11,11 @@ def main():
     profile = os.environ["PAOS_SKILL_PROFILE"]
     output = Path(os.environ["A42_RUN_ROOT"])
     output.mkdir(parents=True, exist_ok=True)
-    if profile in {"scene-review", "native-franka-scene", "native-quanta-scene", "native-team-scene",
+    if profile in {"scene-review", "real2sim-scene", "native-franka-scene", "native-quanta-scene", "native-team-scene",
                    "franka-learning", "contact-workcell"}:
         if not Path(os.environ["ISAAC_SCENE_DEPLOYMENT"]).is_file():
             raise RuntimeError("Scene deployment file was not found")
-    if profile.startswith("demo-") or profile == "scene-review":
+    if profile.startswith("demo-") or profile in {"scene-review", "real2sim-scene"}:
         print("Profile starts without an Isaac process", flush=True)
         return
     if not Path(os.environ["A42_NATIVE_CONFIG"]).is_file():

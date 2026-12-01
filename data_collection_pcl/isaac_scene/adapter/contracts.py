@@ -1,6 +1,7 @@
 """Small public surface. Paths, processes and deployment settings are never tool inputs."""
 from demo_presets import FLOORS, ROOM_FLOORS, ROOM_WALLS, WALLS
 from jsonschema import Draft202012Validator
+from real2sim import MODEL_JOBS, TEXTURE, TOOLS as REAL2SIM_TOOLS, action_output, action_schemas
 from room_variants import APPEARANCE_VERSION, FAMILIES
 from scene_scale import SCALE_MAX, SCALE_MIN
 from train_franka import FILES as TRAINING_FILES
@@ -133,6 +134,7 @@ SCHEMAS = {
                           "length": {"type": "integer", "minimum": 1, "maximum": 65536}}, ["artifact_id"]),
 }
 SCHEMAS["sample_workcell"] = obj(VARIANT["properties"], ["task"])
+SCHEMAS.update(action_schemas(obj, REF, TEXT, RGB, SCHEMAS["photo_match"]["properties"]["image"]))
 ROUTE_XY = {"type": "array", "minItems": 2, "maxItems": 8, "items": {
     "type": "array", "minItems": 2, "maxItems": 2,
     "items": {"type": "number", "minimum": -15, "maximum": 15},
@@ -209,6 +211,8 @@ def output_schema(operation):
     artifact = obj({"artifact_id": REF, "role": {"enum": ["image", "summary", "video"]},
                     "size_bytes": {"type": "integer", "minimum": 0},
                     "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}})
+    if operation in REAL2SIM_TOOLS or operation == "asset_texture":
+        return action_output(operation, obj, artifact, ASSET_ID)
     if operation == "photo_match":
         return obj({"image": {"type": "string"}, "objects": {"type": "array", "items": {"type": "object"}},
                     "missing_labels": {"type": "array", "items": {"type": "string"}},
@@ -300,14 +304,19 @@ def validate(operation, arguments):
 
 
 def tool_specs(*, include_demo=False, include_training=False, include_quanta_route=False, include_contact=False,
-               include_photo=False):
+               include_photo=False, include_real2sim=False, real2sim_models=()):
+    real2sim = {**REAL2SIM_TOOLS, "asset_texture": TEXTURE}
     public_ids = {**DEMO_OPERATIONS, **TRAINING_OPERATIONS, "sample_workcell": VARIANT_TOOL,
                   "quanta_drawer_route": "a42.quanta.inspect_drawer_route", "contact_workcell": CONTACT_TOOL}
+    public_ids.update({op: details[0] for op, details in real2sim.items()})
+    descriptions = {**DESCRIPTIONS, **{op: details[1] for op, details in real2sim.items()}}
     return [{"tool_id": public_ids.get(op, "isaac." + op.replace("_", ".", 1)), "implementation_id": IMPLEMENTATION,
              "endpoint_id": ENDPOINT, "operation": op, "semantics": "query" if op in QUERIES else "action",
-             "description": DESCRIPTIONS[op], "input_schema": schema, "output_schema": output_schema(op),
+             "description": descriptions[op], "input_schema": schema, "output_schema": output_schema(op),
              "readiness": []} for op, schema in SCHEMAS.items()
             if (include_demo or op not in DEMO_OPERATIONS) and (include_training or op not in TRAINING_OPERATIONS)
             and (include_quanta_route or op != "quanta_drawer_route")
             and (include_contact or op != "contact_workcell")
-            and (include_photo or op != "photo_match")]
+            and (include_photo or op != "photo_match")
+            and (include_real2sim or op not in real2sim)
+            and (op not in MODEL_JOBS or MODEL_JOBS[op] in real2sim_models)]

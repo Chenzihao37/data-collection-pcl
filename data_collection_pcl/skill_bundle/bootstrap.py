@@ -37,7 +37,7 @@ def main():
         text=True,
     ).strip()
     if version != "3.12":
-        raise RuntimeError("The pinned Gateway requires Python 3.12")
+        raise RuntimeError("The PCL Node environment requires Python 3.12")
     for name in ("downloads", "upstream", "bin", "artifacts", "build", "evidence", "instance"):
         (state / name).mkdir(parents=True, exist_ok=True)
     receipt = []

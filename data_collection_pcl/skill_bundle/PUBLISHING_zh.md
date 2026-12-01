@@ -9,14 +9,16 @@ Node 的 Dora 端口、Endpoint 和 ToolSpec 分工参照 [LIBERO Benchmark Node
 
 | Node 入口 | Dora 输入 → 输出 | Endpoint 与工具 |
 | --- | --- | --- |
-| `a42_gateway` | `tick`、`provider/to_gateway`、`scene/to_gateway` → `gateway/to_provider`、`gateway/to_scene` | 上游 Forge Gateway，按 profile 配置暴露 Tool API |
-| `a42_provider` | `tick`、`from_gateway` → `to_gateway` | `a42.<robot>`。状态 Query、单机器人动作和工作台操作，例如 `a42.quanta.load_drawer_between_stations` |
-| `isaac_scene_provider` | `heartbeat`、`from_gateway` → `to_gateway` | `isaac.scene`。资产检索、场景构建、求解、校验、墙地预设、量子一号路点预检、MP4 导出及 Franka 训练 |
+| `gateway`（平台依赖） | `tick`、`provider/to_gateway`、`scene/to_gateway` → `gateway/to_provider`、`gateway/to_scene` | 公共 Forge Gateway，读取所选 profile 的 `gateway.yaml` |
+| `pcl_robot_provider` | `tick`、`from_gateway` → `to_gateway` | `a42.<robot>`。状态 Query、单机器人动作和工作台操作，例如 `a42.quanta.load_drawer_between_stations` |
+| `pcl_scene_provider` | `heartbeat`、`from_gateway` → `to_gateway` | `isaac.scene`。资产检索、场景构建、求解、校验、墙地预设、量子一号路点预检、MP4 导出及 Franka 训练 |
 
-实际端口连线和 ToolSpec 见生成的 `profiles/<profile>/dataflow.yaml`、`gateway.yaml`。
-机器人节点包含动作执行模块，场景节点包含场景引擎、渲染器和 Kit 配置。每个 Node 包的
+启动配置随 Skill 发布。`profiles/<profile>/dataflow.yaml` 指定 `${FORGE_RUNTIME_BIN}/gateway`
+和 `--config gateway.yaml`，同目录的 `gateway.yaml` 提供端口、工具定义和路由。公共 `gateway`
+锁与已发布的 LIBERO `0.3.9-ubuntu20.1` 一致，见 [`gateway.lock.json`](gateway.lock.json)。
+机器人节点包含动作执行模块，场景节点包含场景引擎、渲染器和 Kit 配置。两个业务 Node 原包的
 `<entrypoint>/<entrypoint>` 是可执行启动器，运行时 Python 3.12 依赖见
-[`requirements-node.lock`](requirements-node.lock)。Gateway 使用 `build.py` 所列固定上游提交。
+[`requirements-node.lock`](requirements-node.lock)。构建用 `build.py` 固定的上游源代码提供 Forge Tool 协议模块。
 
 ## 构建
 
@@ -32,11 +34,12 @@ export PYTHONPATH="$(cd "$CODE/../.." && pwd)${PYTHONPATH:+:$PYTHONPATH}"
 
 "$CORE_PYTHON" "$CODE/bootstrap.py" --state "$A42_BUILD_STATE" --python312 /path/to/python3.12
 "$CORE_PYTHON" "$CODE/build.py" --core-source "$CORE_SOURCE" \
-  --version 0.9.122 --build-name release-09122 --gateway-port 20073 \
+  --version 0.9.128 --build-name release-09128 --gateway-port 20073 \
   --resolver registry --with-scenes --with-training
 ```
 
-`artifacts/` 产生 Skill 原包和三个独立 Node 原包，`build_receipt.json` 记录精确制品 ID、SHA 和版本。
+完整构建的 `artifacts/` 产生 Skill 原包和两个业务 Node 原包，`build_receipt.json` 记录精确制品 ID、SHA 和版本。
+业务 Node 的制品 ID 采用 `<名称>-<版本>-linux-x86_64`，完整归档 SHA-256 单独写入制品锁。
 Skill 原包直接从 `skill.yaml`、`SKILL.md`、`profiles/`、启动检查与 `archive-manifest.json` 开始。
 每个 Node 原包使用自身 `<entrypoint>/` 根目录，内有同名可执行入口。构建读取源码及锁定依赖，
 技能样例视频、包外登记表单、部署配置、仿真软件和资产均由外部提供。
@@ -56,7 +59,8 @@ Skill 原包直接从 `skill.yaml`、`SKILL.md`、`profiles/`、启动检查与 
    训练依赖见 [训练指南](LEARNING_zh.md)。
 3. 平台 Node 已发布时，可用 Core 直接安装 Skill 原包并按锁拉取 Node。
    用本地制品验收时，设置 `A42_STATE_DIR` 指向隔离工作目录，给该目录准备 `instance/`
-   及包含已安装 Dora 的 `bin/`。运行以下命令，以本地静态索引让 Core 拉取同一批原始 Node 归档。
+   及包含已安装 Dora 的 `bin/`。安装器读取两个本地业务 Node 原包，从资源平台获取已锁定的公共
+   Gateway，再由 Core 通过临时索引校验安装。离线安装时可用 `--gateway-archive` 指定公共 Gateway 原包。
 
 ```bash
 export A42_STATE_DIR=/path/to/a42-review
@@ -109,7 +113,7 @@ python -m data_collection_pcl.recording_artifact /path/to/previous/native_run /p
 
 ## 平台表单
 
-`prepare_registration.py` 从实际原包和构建回执生成三个包外 Node 表单。
+`prepare_registration.py` 从实际原包和构建回执生成两个业务 Node 的包外表单。
 提供 `--run-evidence` 后还会生成 Skill 表单和 SHA 绑定记录。运行记录字段包括
 `bundle_sha256`、`profile`、`task_id`、`task_status`、`video`、`video_sha256`、
 `core_version`、`environment`、`task_goal`、`success_description`。`video` 可相对运行记录所在目录指定。
@@ -117,7 +121,7 @@ python -m data_collection_pcl.recording_artifact /path/to/previous/native_run /p
 ```bash
 "$CORE_PYTHON" "$CODE/prepare_registration.py" \
   --build-receipt "$A42_BUILD_STATE/build_receipt.json" \
-  --bundle "$A42_BUILD_STATE/artifacts/data-collection-pcl-0.9.122.tar.gz" \
+  --bundle "$A42_BUILD_STATE/artifacts/data-collection-pcl-0.9.128.tar.gz" \
   --github-url "$PCL_NODE_SOURCE_URL" \
   --run-evidence /path/to/run-evidence.json --output /path/to/registration
 ```

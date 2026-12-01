@@ -13,9 +13,9 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 STATE = Path(os.environ.get("A42_BUILD_STATE", ROOT / "local")).resolve(strict=True)
 build = json.loads((STATE / "build_receipt.json").read_text())
-generated = Path(build["source"]).parent / "nodes/a42_provider/source"
+generated = Path(build["source"]).parent / "nodes/pcl_robot_provider/source"
 sys.path[:0] = [str(generated), str(generated / "gateway/src")]
-spec = importlib.util.spec_from_file_location("tested_a42_provider", ROOT / "provider.py")
+spec = importlib.util.spec_from_file_location("tested_pcl_robot_provider", ROOT / "provider.py")
 provider = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(provider)
 from forge_tool.endpoint import (  # noqa: E402 - select the pinned installed protocol first

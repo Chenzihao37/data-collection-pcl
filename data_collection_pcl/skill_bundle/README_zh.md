@@ -22,7 +22,7 @@ A42 Endpoint provider。没有改写 Core、原机器人控制器、模型或正
 
 | 项目 | 当前实现 |
 | --- | --- |
-| Dora 生产 Node | 2：`a42_gateway`（官方 Gateway 源码启动器）、`a42_provider`（本模块） |
+| Dora 生产 Node | 单机 profile 使用公共 `gateway` 和 `pcl_robot_provider` |
 | 辅助进程 | 每个活动 profile 一个私有动作执行服务；CPU demo 或原有原生适配服务，不计为 Dora Node |
 | Tool 支持 | Gateway + Endpoint provider；Query 和 Action |
 | Endpoint | 每个 profile 激活 1 个 `a42.<robot>`；全部配置共 9 个可选逻辑 ID；Gateway 业务 Endpoint 为 0 |
@@ -41,7 +41,7 @@ A42 Endpoint provider。没有改写 Core、原机器人控制器、模型或正
 | r1pro | `move_forward`, `turn`, `move_eef`, `set_gripper` | 5 |
 | drone_demo | `move_relative` | 2 |
 
-绑定为 `a42.<robot>.<operation>` → `a42.<robot>` / operation → `a42_provider`。
+绑定为 `a42.<robot>.<operation>` → `a42.<robot>` / operation → `pcl_robot_provider`。
 公共状态工具 `a42.get_state` 绑定到当前机器人的 Endpoint / `get_state`。
 所有 Query/Action 经过真实 `forge.tool.endpoint/v1alpha1` / Arrow ToolMessage。
 请求、确认、事件、状态和结果通道显式配置 Dora 输入队列容量 256，保留控制消息顺序。
@@ -86,8 +86,8 @@ bash "$CODE/paos.sh" skill stop data-collection-pcl
 
 `local/` 是被 Git 忽略的外部目录链接。本机 Python、Dora、缓存、制品、安装实例和输出
 都在仓库外；Git 中只有适配和封装源码。Skill 包内不放 SDK、模型、权重或录制资产。
-Node 是真实的 `directory_tar_gz` 制品，含源码、可执行启动器、许可证和源码清单，
-依赖外部 Python 3.12 环境；不是已发布的官方 Gateway 二进制。
+业务 Node 是真实的 `directory_tar_gz` 制品，含源码、可执行启动器、许可证和源码清单，
+依赖外部 Python 3.12 环境。公共 Gateway 由 Skill 的制品锁引用，启动配置在 Skill 归档内。
 
 ```bash
 CODE=/path/to/data-collection-pcl/data_collection_pcl/skill_bundle
@@ -105,12 +105,11 @@ CORE_PYTHON=/path/to/core-env/bin/python
 
 `build.py` 使用 Core 官方 `scripts/package_skill.py`。Skill 与两个 Node 分别有真实
 归档 SHA256，`install.py` 调用原 `paos skill install`、`forge-node install/verify`。
-单独安装 Skill 时也可手动使用生成的三个 `.tar.gz`。原生资源通过外部 A42 配置和
+完整构建生成 Skill 和两个自有 Node 的 `.tar.gz`。原生资源通过外部 A42 配置和
 既有链接引用；搬迁到新主机时要重建这些链接并重新生成本机配置，不能只拷一个 USD。
 
-兼容基线：Core 1.1.1；Dora CLI/Python 0.4.1、message 0.7.0；Gateway 1.1.1，
-源码提交 `5aaa9d16aff1c1b689dbb53acbcdef406dcb8d97`。provider 使用该 Gateway 附带的
-`forge_tool` 和 `forge-msgs==1.3.0`，不混入另一代 Forge 包。
+当前候选包使用 Core 1.2.0、Dora CLI/Python 0.4.1、Dora message 0.7.0 和公共 Gateway 1.1.0。
+provider 使用锁定的 `forge_tool` 源码模块和 `forge-msgs==1.3.0`。源码来源与制品锁见构建说明。
 Python 依赖完整固定在 `requirements-node.lock`；上游下载摘要在 `bootstrap.py`。
 
 ## 原生模式与资源保护

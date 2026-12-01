@@ -15,6 +15,34 @@ motion. `scene-review` also works for standalone static previews. Use
 Use the robot's `native-*` profile for standalone joint or locomotion actions.
 The `demo-*` profiles are for checking tool calls with kinematic placeholders.
 
+## Real2Sim geometry and assets
+
+Use `real2sim-scene` and discover the active Forge tools. Pass the staged photo
+basenames to `isaac.geometry.single_view` or `isaac.geometry.multi_view`
+according to the number of overlapping views. Read their file receipts for
+camera axes, poses, predicted scale and ground-truth limitations. Pass a
+point-cloud artifact to `isaac.geometry.process` to transform it and fit
+planes in known Z-up regions.
+
+For an object in a cluttered photo, call `isaac.photo.match` with an English
+object label and pass that item's `mask_artifact_id` and the same photo to
+`isaac.asset.image_to_3d`. An isolated object photo can go directly to the
+generator. If the active tools list `isaac.asset.texture`, it accepts the
+shape OBJ and the object photo as a separate invocation. Use
+`isaac.asset.procedural` for exact analytic dimensions and colors.
+
+When adding either asset type to a scene, pass the mesh ID to
+`isaac.asset.convert` with its source up axis. Use an explicit
+`target_height_m` when the request specifies the generated asset's size.
+Use Z-up for the procedural mesh and Y-up for Hunyuan shape GLB. Set collision
+and, when requested, dynamic mass. Register the returned USD artifact with
+`isaac.asset.register`. Use the returned asset ID in `isaac.scene.build` or
+`isaac.scene.edit`. Inspect an existing scene and carry over its layout before
+adding a new entity. Use `isaac.asset.search` and `isaac.photo.match` to select
+library assets for the same scene. The asset origin is at its bottom centre.
+Solve supports, validate dependencies and render the resulting revision when
+the task asks for a scene.
+
 ## Deformable rope and screw workcells
 
 Use `native-team-scene` and `a42.sim.run_scene_plan` for these actions in a

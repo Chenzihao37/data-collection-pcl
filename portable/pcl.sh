@@ -30,9 +30,10 @@ case "${1:-help}" in
             --python312 "${PCL_PYTHON312:-$(command -v python3.12)}"
         ;;
     install)
+        shift
         "$A42_CORE_PYTHON" -c 'import PhyAgentOS'
         exec "$A42_CORE_PYTHON" "$pcl_bundle/install.py" --receipt "$pcl_here/../build_receipt.json" \
-            --artifacts "$pcl_here/../artifacts"
+            --artifacts "$pcl_here/../artifacts" "$@"
         ;;
     configure)
         shift

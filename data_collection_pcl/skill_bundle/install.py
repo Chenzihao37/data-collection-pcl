@@ -41,12 +41,29 @@ def install_from_index(paos, bundle, archives, locks):
                 thread.join()
 
 
+def download_shared_gateway(lock, runtime_state):
+    from PhyAgentOS.config.loader import set_config_path
+    from PhyAgentOS.skill_runtime.registry import DownloadCache, RegistryClient
+
+    config_path = Path(os.environ.get("A42_CORE_CONFIG", runtime_state / "instance/config.json"))
+    set_config_path(config_path)
+    with RegistryClient() as registry:
+        artifact = registry.node(lock["artifact_id"], expected_sha256=lock["sha256"])
+    cache = DownloadCache()
+    try:
+        return cache.download(artifact)
+    finally:
+        cache.close()
+
+
 def main():
     root = Path(__file__).resolve().parent
     state = Path(os.environ.get("A42_BUILD_STATE", root / "local"))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--receipt", type=Path, default=state / "build_receipt.json")
     parser.add_argument("--artifacts", type=Path, help="Relocated directory containing the original archives")
+    parser.add_argument("--gateway-archive", type=Path,
+                        help="Verified public Gateway archive for installation without Registry access")
     args = parser.parse_args()
     receipt = json.loads(args.receipt.read_text())
 
@@ -65,8 +82,19 @@ def main():
     with tarfile.open(bundle) as archive:
         manifest = yaml.safe_load(archive.extractfile("skill.yaml"))
     skill_name = manifest["name"]
-    if receipt.get("resolver") == "registry":
-        install_from_index(paos, bundle, nodes, receipt["node_locks"])
+    locks = manifest["artifacts"]["nodes"]
+    resolver = manifest["artifacts"]["resolver"]
+    if locks != receipt["node_locks"] or resolver != receipt["resolver"]:
+        raise ValueError("Skill artifact configuration differs from the build receipt")
+    missing = locks.keys() - nodes.keys()
+    if nodes.keys() - locks.keys() or missing - {"gateway"}:
+        raise ValueError("Build receipt archives do not match the Skill's Node locks")
+    if missing:
+        runtime_state = Path(os.environ.get("A42_STATE_DIR", root / "local")).expanduser()
+        nodes["gateway"] = (args.gateway_archive.expanduser().resolve(strict=True) if args.gateway_archive
+                            else download_shared_gateway(locks["gateway"], runtime_state))
+    if resolver == "registry":
+        install_from_index(paos, bundle, nodes, locks)
     else:
         paos("skill", "install", bundle, "--local", "--yes")
         for name, path in nodes.items():
