@@ -1,5 +1,7 @@
 # Data Collection-PCL
 
+**A42 五机接力上料（008）** 见[部署、复跑与验收](portable/A42_008_zh.md)。新 profile `native-a42-fleet` 沿用一个 Skill、两个业务 Node 和公共 Gateway。配套运行包单独分发。
+
 [English](README.md) | 简体中文
 
 `data-collection-pcl` 通过 Forge 生成 Isaac Sim 场景、执行机器人任务和导出实测轨迹视频。Franka 训练配置

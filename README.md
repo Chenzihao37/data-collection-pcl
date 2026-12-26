@@ -1,5 +1,7 @@
 # Data Collection-PCL
 
+**A42 five-robot corridor delivery (008)** is available via the optional `native-a42-fleet` profile. The [deployment and replay guide](portable/A42_008_zh.md) covers the private asset kit, the two existing business Nodes and the shared Gateway.
+
 English | [简体中文](README_zh.md)
 
 `data-collection-pcl` generates Isaac Sim scenes, runs robot tasks through Forge and

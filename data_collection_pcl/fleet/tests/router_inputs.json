@@ -1,0 +1,849 @@
+{
+  "registry": {
+    "aliengo": {
+      "morphology": "四足移动底盘、前向相机",
+      "name": "机器狗",
+      "skills": [
+        "patrol"
+      ]
+    },
+    "pipergo2": {
+      "morphology": "四足移动底盘、顶部6轴机械臂与平行夹爪（最大开度0.07 m）",
+      "name": "四足机械臂",
+      "skills": [
+        "clear_debris",
+        "patrol"
+      ]
+    },
+    "r1pro": {
+      "morphology": "全向移动底盘、双7轴机械臂、平行夹爪（最大开度0.10 m）、双目与深度相机",
+      "name": "R1Pro",
+      "skills": [
+        "carry_tray",
+        "patrol"
+      ]
+    },
+    "t1_quanta_assembly": {
+      "morphology": "轮式移动底盘、宽跨距双臂夹具与升降立柱、头部相机",
+      "name": "量子一号-1",
+      "skills": [
+        "carry_tray",
+        "patrol"
+      ]
+    },
+    "t1_quanta_finished": {
+      "morphology": "轮式移动底盘、宽跨距双臂夹具与升降立柱、头部相机",
+      "name": "量子一号-2",
+      "skills": [
+        "carry_tray"
+      ]
+    },
+    "workcell_dual_franka": {
+      "morphology": "固定工位双机械臂",
+      "name": "双臂机械臂",
+      "skills": [
+        "assemble"
+      ]
+    },
+    "zm_cart": {
+      "morphology": "轮式电动载台",
+      "name": "移动小车",
+      "skills": [
+        "transport_cargo",
+        "patrol"
+      ]
+    }
+  },
+  "rounds": [
+    {
+      "decision": {
+        "candidate_robots": [
+          "aliengo",
+          "r1pro",
+          "t1_quanta_assembly",
+          "zm_cart",
+          "pipergo2"
+        ],
+        "memory_update": null,
+        "rationale": "当前需要做通道巡检，场景中有机器狗、R1Pro、量子一号-1、移动小车、四足机械臂可以满足；需巡查中央通道并确认通行条件，候选近期巡检次数相同，机器狗轮换优先级最高且距目标较近，选择机器狗执行。",
+        "required_skill": "patrol",
+        "selected_robot": "aliengo",
+        "selected_skill": "patrol",
+        "target": "central_corridor_discovery",
+        "task_name": "通道巡检"
+      },
+      "environment": {
+        "assembly_quanta_yielded": false,
+        "cart_location": "origin",
+        "corridor_access_owner": null,
+        "corridor_debris_cleared": false,
+        "corridor_debris_detected": null,
+        "corridor_debris_status": "unknown",
+        "corridor_released": false,
+        "corridor_verified": false,
+        "delivered": false,
+        "detected_debris": [],
+        "discovery_patroller": null,
+        "patroller_returned_home": false,
+        "receiver_ready": false,
+        "tray_contents": "raw_parts",
+        "tray_owner": "cart",
+        "workcell_entry_passed": false,
+        "workcell_verified": false
+      },
+      "robots": {
+        "aliengo": {
+          "status": "idle",
+          "position_xy": [
+            3.8498342037200928,
+            -1.0599122047424316
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "receiving",
+            "central_corridor"
+          ]
+        },
+        "pipergo2": {
+          "status": "idle",
+          "position_xy": [
+            3.7950167655944824,
+            -2.7462310791015625
+          ],
+          "service_areas": [
+            "inbound",
+            "central_corridor"
+          ]
+        },
+        "r1pro": {
+          "status": "idle",
+          "position_xy": [
+            2.619999408721924,
+            -2.2700002193450928
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "receiving",
+            "central_corridor"
+          ]
+        },
+        "t1_quanta_assembly": {
+          "status": "idle",
+          "position_xy": [
+            -0.2203126698732376,
+            1.4800076484680176
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "central_corridor"
+          ]
+        },
+        "t1_quanta_finished": {
+          "status": "idle",
+          "position_xy": [
+            1.4800137281417847,
+            6.9403076171875
+          ],
+          "service_areas": [
+            "receiving"
+          ]
+        },
+        "workcell_dual_franka": {
+          "status": "idle",
+          "position_xy": [
+            -0.36,
+            0.3
+          ],
+          "service_areas": [
+            "workcell"
+          ]
+        },
+        "zm_cart": {
+          "status": "idle",
+          "position_xy": [
+            1.479320764541626,
+            -4.648713111877441
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "receiving",
+            "central_corridor"
+          ]
+        }
+      }
+    },
+    {
+      "decision": {
+        "candidate_robots": [
+          "pipergo2"
+        ],
+        "memory_update": null,
+        "rationale": "当前需要做清理散落件，场景中有四足机械臂可以满足；机器狗已归位，巡检图像和路面实测均确认散落件阻碍通行，中央通道暂不放行，四足机械臂当前空闲，可将散落件移出通道、确认放置稳定后归位，选择四足机械臂执行。",
+        "required_skill": "clear_debris",
+        "selected_robot": "pipergo2",
+        "selected_skill": "clear_debris",
+        "target": "central_corridor_beams",
+        "task_name": "清理散落件"
+      },
+      "environment": {
+        "assembly_quanta_yielded": false,
+        "cart_location": "origin",
+        "corridor_access_owner": null,
+        "corridor_debris_cleared": false,
+        "corridor_debris_detected": true,
+        "corridor_debris_status": "detected",
+        "corridor_released": false,
+        "corridor_verified": false,
+        "delivered": false,
+        "detected_debris": [
+          {
+            "last_seen_step": 5303,
+            "name": "part_0",
+            "position_xyz": [
+              1.6400160789489746,
+              0.6699594855308533,
+              0.010917752049863338
+            ],
+            "quat_xyzw": [
+              0.0013855384895578027,
+              0.0004388880042824894,
+              0.06975650787353516,
+              0.9975630640983582
+            ],
+            "speed_m_s": 0.00010103631211677566
+          },
+          {
+            "last_seen_step": 5303,
+            "name": "part_1",
+            "position_xyz": [
+              1.2399846315383911,
+              2.2799534797668457,
+              0.010917684994637966
+            ],
+            "quat_xyzw": [
+              0.001644196338020265,
+              -6.968391971895471e-05,
+              -0.27563777565956116,
+              0.961260199546814
+            ],
+            "speed_m_s": 0.00020390097051858902
+          },
+          {
+            "last_seen_step": 5303,
+            "name": "part_2",
+            "position_xyz": [
+              1.7300382852554321,
+              3.50996994972229,
+              0.010917672887444496
+            ],
+            "quat_xyzw": [
+              0.0013705024030059576,
+              0.0008754927548579872,
+              0.32556670904159546,
+              0.9455177783966064
+            ],
+            "speed_m_s": 0.0001791843242244795
+          }
+        ],
+        "discovery_patroller": "aliengo",
+        "patroller_returned_home": true,
+        "receiver_ready": false,
+        "tray_contents": "raw_parts",
+        "tray_owner": "cart",
+        "workcell_entry_passed": false,
+        "workcell_verified": false
+      },
+      "robots": {
+        "aliengo": {
+          "status": "idle",
+          "position_xy": [
+            3.7519052028656006,
+            -1.094400405883789
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "receiving",
+            "central_corridor"
+          ]
+        },
+        "pipergo2": {
+          "status": "idle",
+          "position_xy": [
+            3.7927966117858887,
+            -2.742710590362549
+          ],
+          "service_areas": [
+            "inbound",
+            "central_corridor"
+          ]
+        },
+        "r1pro": {
+          "status": "idle",
+          "position_xy": [
+            2.619999408721924,
+            -2.2700002193450928
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "receiving",
+            "central_corridor"
+          ]
+        },
+        "t1_quanta_assembly": {
+          "status": "idle",
+          "position_xy": [
+            -0.21728114783763885,
+            1.4799786806106567
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "central_corridor"
+          ]
+        },
+        "t1_quanta_finished": {
+          "status": "idle",
+          "position_xy": [
+            1.479968547821045,
+            6.939030647277832
+          ],
+          "service_areas": [
+            "receiving"
+          ]
+        },
+        "workcell_dual_franka": {
+          "status": "idle",
+          "position_xy": [
+            -0.36,
+            0.3
+          ],
+          "service_areas": [
+            "workcell"
+          ]
+        },
+        "zm_cart": {
+          "status": "idle",
+          "position_xy": [
+            1.4793205261230469,
+            -4.648722171783447
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "receiving",
+            "central_corridor"
+          ]
+        }
+      }
+    },
+    {
+      "decision": {
+        "candidate_robots": [
+          "aliengo",
+          "r1pro",
+          "t1_quanta_assembly",
+          "zm_cart",
+          "pipergo2"
+        ],
+        "memory_update": null,
+        "rationale": "当前需要做通道复核，场景中有机器狗、R1Pro、量子一号-1、移动小车、四足机械臂可以满足；需沿中央通道全程巡查，确认路面无散落障碍物阻塞、满足安全通行条件后放行，R1Pro近期巡检次数并列最少，在同次数候选中轮换优先级最高且距目标最近，选择R1Pro执行。",
+        "required_skill": "patrol",
+        "selected_robot": "r1pro",
+        "selected_skill": "patrol",
+        "target": "inbound_corridor",
+        "task_name": "通道复核"
+      },
+      "environment": {
+        "assembly_quanta_yielded": false,
+        "cart_location": "origin",
+        "corridor_access_owner": null,
+        "corridor_debris_cleared": true,
+        "corridor_debris_detected": true,
+        "corridor_debris_status": "cleared_pending_verification",
+        "corridor_released": false,
+        "corridor_verified": false,
+        "delivered": false,
+        "detected_debris": [
+          {
+            "last_seen_step": 5303,
+            "name": "part_0",
+            "position_xyz": [
+              1.6400160789489746,
+              0.6699594855308533,
+              0.010917752049863338
+            ],
+            "quat_xyzw": [
+              0.0013855384895578027,
+              0.0004388880042824894,
+              0.06975650787353516,
+              0.9975630640983582
+            ],
+            "speed_m_s": 0.00010103631211677566
+          },
+          {
+            "last_seen_step": 5303,
+            "name": "part_1",
+            "position_xyz": [
+              1.2399846315383911,
+              2.2799534797668457,
+              0.010917684994637966
+            ],
+            "quat_xyzw": [
+              0.001644196338020265,
+              -6.968391971895471e-05,
+              -0.27563777565956116,
+              0.961260199546814
+            ],
+            "speed_m_s": 0.00020390097051858902
+          },
+          {
+            "last_seen_step": 5303,
+            "name": "part_2",
+            "position_xyz": [
+              1.7300382852554321,
+              3.50996994972229,
+              0.010917672887444496
+            ],
+            "quat_xyzw": [
+              0.0013705024030059576,
+              0.0008754927548579872,
+              0.32556670904159546,
+              0.9455177783966064
+            ],
+            "speed_m_s": 0.0001791843242244795
+          }
+        ],
+        "discovery_patroller": "aliengo",
+        "patroller_returned_home": true,
+        "receiver_ready": false,
+        "tray_contents": "raw_parts",
+        "tray_owner": "cart",
+        "workcell_entry_passed": false,
+        "workcell_verified": false
+      },
+      "robots": {
+        "aliengo": {
+          "status": "idle",
+          "position_xy": [
+            3.7519052028656006,
+            -1.094400405883789
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "receiving",
+            "central_corridor"
+          ]
+        },
+        "pipergo2": {
+          "status": "idle",
+          "position_xy": [
+            3.7920260429382324,
+            -2.772914409637451
+          ],
+          "service_areas": [
+            "inbound",
+            "central_corridor"
+          ]
+        },
+        "r1pro": {
+          "status": "idle",
+          "position_xy": [
+            2.619999408721924,
+            -2.2700002193450928
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "receiving",
+            "central_corridor"
+          ]
+        },
+        "t1_quanta_assembly": {
+          "status": "idle",
+          "position_xy": [
+            -0.21113544702529907,
+            1.4797203540802002
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "central_corridor"
+          ]
+        },
+        "t1_quanta_finished": {
+          "status": "idle",
+          "position_xy": [
+            1.4798367023468018,
+            6.931182861328125
+          ],
+          "service_areas": [
+            "receiving"
+          ]
+        },
+        "workcell_dual_franka": {
+          "status": "idle",
+          "position_xy": [
+            -0.36,
+            0.3
+          ],
+          "service_areas": [
+            "workcell"
+          ]
+        },
+        "zm_cart": {
+          "status": "idle",
+          "position_xy": [
+            1.4793205261230469,
+            -4.648722171783447
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "receiving",
+            "central_corridor"
+          ]
+        }
+      }
+    },
+    {
+      "decision": {
+        "candidate_robots": [
+          "zm_cart"
+        ],
+        "memory_update": null,
+        "rationale": "当前需要做来料进站，场景中有移动小车可以满足；中央通道已通过复核并放行，当前无机器人占用，移动小车在起点待命，载有原料托盘，具备载货能力且服务范围覆盖来料站，选择移动小车执行。",
+        "required_skill": "transport_cargo",
+        "selected_robot": "zm_cart",
+        "selected_skill": "transport_cargo",
+        "target": "inbound_dock",
+        "task_name": "来料进站"
+      },
+      "environment": {
+        "assembly_quanta_yielded": false,
+        "cart_location": "origin",
+        "corridor_access_owner": null,
+        "corridor_debris_cleared": true,
+        "corridor_debris_detected": true,
+        "corridor_debris_status": "verified",
+        "corridor_released": true,
+        "corridor_verified": true,
+        "delivered": false,
+        "detected_debris": [
+          {
+            "last_seen_step": 5303,
+            "name": "part_0",
+            "position_xyz": [
+              1.6400160789489746,
+              0.6699594855308533,
+              0.010917752049863338
+            ],
+            "quat_xyzw": [
+              0.0013855384895578027,
+              0.0004388880042824894,
+              0.06975650787353516,
+              0.9975630640983582
+            ],
+            "speed_m_s": 0.00010103631211677566
+          },
+          {
+            "last_seen_step": 5303,
+            "name": "part_1",
+            "position_xyz": [
+              1.2399846315383911,
+              2.2799534797668457,
+              0.010917684994637966
+            ],
+            "quat_xyzw": [
+              0.001644196338020265,
+              -6.968391971895471e-05,
+              -0.27563777565956116,
+              0.961260199546814
+            ],
+            "speed_m_s": 0.00020390097051858902
+          },
+          {
+            "last_seen_step": 5303,
+            "name": "part_2",
+            "position_xyz": [
+              1.7300382852554321,
+              3.50996994972229,
+              0.010917672887444496
+            ],
+            "quat_xyzw": [
+              0.0013705024030059576,
+              0.0008754927548579872,
+              0.32556670904159546,
+              0.9455177783966064
+            ],
+            "speed_m_s": 0.0001791843242244795
+          }
+        ],
+        "discovery_patroller": "aliengo",
+        "patroller_returned_home": true,
+        "receiver_ready": false,
+        "tray_contents": "raw_parts",
+        "tray_owner": "cart",
+        "workcell_entry_passed": false,
+        "workcell_verified": false
+      },
+      "robots": {
+        "aliengo": {
+          "status": "idle",
+          "position_xy": [
+            3.7519052028656006,
+            -1.094400405883789
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "receiving",
+            "central_corridor"
+          ]
+        },
+        "pipergo2": {
+          "status": "idle",
+          "position_xy": [
+            3.7913575172424316,
+            -2.7711167335510254
+          ],
+          "service_areas": [
+            "inbound",
+            "central_corridor"
+          ]
+        },
+        "r1pro": {
+          "status": "idle",
+          "position_xy": [
+            2.619999885559082,
+            -2.270000457763672
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "receiving",
+            "central_corridor"
+          ]
+        },
+        "t1_quanta_assembly": {
+          "status": "idle",
+          "position_xy": [
+            -0.20646755397319794,
+            1.4789749383926392
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "central_corridor"
+          ]
+        },
+        "t1_quanta_finished": {
+          "status": "idle",
+          "position_xy": [
+            1.4798835515975952,
+            6.924538612365723
+          ],
+          "service_areas": [
+            "receiving"
+          ]
+        },
+        "workcell_dual_franka": {
+          "status": "idle",
+          "position_xy": [
+            -0.36,
+            0.3
+          ],
+          "service_areas": [
+            "workcell"
+          ]
+        },
+        "zm_cart": {
+          "status": "idle",
+          "position_xy": [
+            1.4793205261230469,
+            -4.648722171783447
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "receiving",
+            "central_corridor"
+          ]
+        }
+      }
+    },
+    {
+      "decision": {
+        "candidate_robots": [
+          "t1_quanta_assembly",
+          "r1pro"
+        ],
+        "memory_update": null,
+        "rationale": "当前需要做原料搬运上台，场景中有量子一号-1、R1Pro可以满足；中央通道已放行，移动小车已载原料托盘到站，双方均无同类托盘搬运实测记录，量子一号-1虽略远，但宽跨距双臂夹具和升降立柱更适合托盘抓取与上台，选择量子一号-1执行。",
+        "required_skill": "carry_tray",
+        "selected_robot": "t1_quanta_assembly",
+        "selected_skill": "carry_tray",
+        "target": "raw_tray_to_work",
+        "task_name": "原料搬运上台"
+      },
+      "environment": {
+        "assembly_quanta_yielded": false,
+        "cart_location": "inbound_dock",
+        "corridor_access_owner": null,
+        "corridor_debris_cleared": true,
+        "corridor_debris_detected": true,
+        "corridor_debris_status": "verified",
+        "corridor_released": true,
+        "corridor_verified": true,
+        "delivered": false,
+        "detected_debris": [
+          {
+            "last_seen_step": 5303,
+            "name": "part_0",
+            "position_xyz": [
+              1.6400160789489746,
+              0.6699594855308533,
+              0.010917752049863338
+            ],
+            "quat_xyzw": [
+              0.0013855384895578027,
+              0.0004388880042824894,
+              0.06975650787353516,
+              0.9975630640983582
+            ],
+            "speed_m_s": 0.00010103631211677566
+          },
+          {
+            "last_seen_step": 5303,
+            "name": "part_1",
+            "position_xyz": [
+              1.2399846315383911,
+              2.2799534797668457,
+              0.010917684994637966
+            ],
+            "quat_xyzw": [
+              0.001644196338020265,
+              -6.968391971895471e-05,
+              -0.27563777565956116,
+              0.961260199546814
+            ],
+            "speed_m_s": 0.00020390097051858902
+          },
+          {
+            "last_seen_step": 5303,
+            "name": "part_2",
+            "position_xyz": [
+              1.7300382852554321,
+              3.50996994972229,
+              0.010917672887444496
+            ],
+            "quat_xyzw": [
+              0.0013705024030059576,
+              0.0008754927548579872,
+              0.32556670904159546,
+              0.9455177783966064
+            ],
+            "speed_m_s": 0.0001791843242244795
+          }
+        ],
+        "discovery_patroller": "aliengo",
+        "patroller_returned_home": true,
+        "receiver_ready": false,
+        "tray_contents": "raw_parts",
+        "tray_owner": "cart",
+        "workcell_entry_passed": false,
+        "workcell_verified": false
+      },
+      "robots": {
+        "aliengo": {
+          "status": "idle",
+          "position_xy": [
+            3.7519052028656006,
+            -1.094400405883789
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "receiving",
+            "central_corridor"
+          ]
+        },
+        "pipergo2": {
+          "status": "idle",
+          "position_xy": [
+            3.7913296222686768,
+            -2.771089553833008
+          ],
+          "service_areas": [
+            "inbound",
+            "central_corridor"
+          ]
+        },
+        "r1pro": {
+          "status": "idle",
+          "position_xy": [
+            2.619999885559082,
+            -2.270000457763672
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "receiving",
+            "central_corridor"
+          ]
+        },
+        "t1_quanta_assembly": {
+          "status": "idle",
+          "position_xy": [
+            -0.20548060536384583,
+            1.4789485931396484
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "central_corridor"
+          ]
+        },
+        "t1_quanta_finished": {
+          "status": "idle",
+          "position_xy": [
+            1.4798332452774048,
+            6.922327518463135
+          ],
+          "service_areas": [
+            "receiving"
+          ]
+        },
+        "workcell_dual_franka": {
+          "status": "idle",
+          "position_xy": [
+            -0.36,
+            0.3
+          ],
+          "service_areas": [
+            "workcell"
+          ]
+        },
+        "zm_cart": {
+          "status": "idle",
+          "position_xy": [
+            1.4797420501708984,
+            -1.2507452964782715
+          ],
+          "service_areas": [
+            "inbound",
+            "workcell",
+            "receiving",
+            "central_corridor"
+          ]
+        }
+      }
+    }
+  ]
+}
