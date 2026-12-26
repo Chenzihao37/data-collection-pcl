@@ -149,13 +149,41 @@ async def invoke(client, args):
         await asyncio.sleep(10 if last == "running" else 2)
 
 
+async def host_ready(command, run_id, wait):
+    # Looking up a submitted job must still work while that job occupies Isaac.
+    if command == "run" and run_id and runner.job_dir(run_id).exists():
+        return True
+    previous = None
+    while True:
+        try:
+            runner.check_resources(STATE)
+        except RuntimeError as exc:
+            if command == "check":
+                print(f"安装和通信可单独检查。当前不能启动物理任务。{exc}", file=sys.stderr)
+                return True
+            if not wait:
+                print(f"尚未提交。{exc}\n可用 run --wait-for-host 等待资源释放。", file=sys.stderr)
+                return False
+            if str(exc) != previous:
+                print(f"等待主机资源，每 30 秒重试。此时按 Ctrl+C 可取消提交。{exc}",
+                      file=sys.stderr, flush=True)
+                previous = str(exc)
+            await asyncio.sleep(30)
+        else:
+            return True
+
+
 async def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("check", "run", "status", "stop"))
     parser.add_argument("archive", nargs="?", type=Path, help="Local 001_A42-008.zip on first use")
     parser.add_argument("--run-id", help="Reuse the same ID only to recover an existing submission")
     parser.add_argument("--detach", action="store_true", help="Return after admission")
+    parser.add_argument("--wait-for-host", action="store_true",
+                        help="Wait in the foreground for host resources before submitting a new run")
     args = parser.parse_args()
+    if args.wait_for_host and args.command != "run":
+        parser.error("--wait-for-host requires run")
     os.umask(0o077)
     STATE.mkdir(parents=True, exist_ok=True)
     os.environ["A42_RUN_ROOT"] = str(STATE / "jobs")
@@ -172,9 +200,14 @@ async def main():
             core("skill", "stop", contracts.SKILL)
             return 0
         url = setup(args.archive)
+    if not await host_ready(args.command, args.run_id, args.wait_for_host):
+        return 2
     async with ForgeToolClient(url, timeout_s=320) as client:
         return await invoke(client, args)
 
 
 if __name__ == "__main__":
-    raise SystemExit(asyncio.run(main()))
+    try:
+        raise SystemExit(asyncio.run(main()))
+    except KeyboardInterrupt:
+        raise SystemExit(130)
