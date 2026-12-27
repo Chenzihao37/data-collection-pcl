@@ -104,7 +104,15 @@ def main():
     parser.add_argument("--with-scenes", action="store_true",
                         help="Include scene and factory-demo profiles without a local deployment at build time")
     parser.add_argument("--with-training", action="store_true", help="Include the Franka training workflow")
+    parser.add_argument("--with-fleet", action="store_true",
+                        help="Add the A42-008 profile to the published PCL Skill lineage")
     args = parser.parse_args()
+    if args.with_fleet:
+        if not (args.with_scenes or args.scene_deployment):
+            parser.error("--with-fleet requires scene profiles")
+        if args.version == "0.9.128":
+            parser.error("Pass a new --version for the changed Node archives, e.g. 0.9.129")
+        from fleet_profile import add_profile, add_provider
     if args.scene_node_deps and not (args.with_scenes or args.scene_deployment):
         parser.error("--scene-node-deps requires scene profiles")
     if args.with_training and not (args.with_scenes or args.scene_deployment):
@@ -145,6 +153,8 @@ def main():
     shutil.copyfile(core_source / "LICENSE", provider / "LICENSE.a42-adapter")
     shutil.copyfile(gateway_source / "LICENSE", provider / "LICENSE.forge-tool")
     launcher(provider / "pcl_robot_provider", "provider.py")
+    if args.with_fleet:
+        add_provider(provider, "robot")
     lock_provider, archive_provider = node_artifact("pcl_robot_provider", provider, args.version)
 
     sys.path[:0] = [str(ADAPTER.parent), str(core_source)]
@@ -161,7 +171,11 @@ def main():
     from data_collection_pcl.team_plan import CATALOG_TOOL, SIM_TOOL
     from data_collection_pcl.team_plan import TOOL as TEAM_TOOL
 
-    bundle = work / SKILL_NAME
+    skill_name = SKILL_NAME
+    if args.with_fleet:
+        from data_collection_pcl.fleet.contracts import SKILL
+        skill_name = SKILL
+    bundle = work / skill_name
     bundle.mkdir()
     for filename in ("SKILL.md", "start_check.py", "start.sh", "runtime_env.sh"):
         shutil.copyfile(ROOT / filename, bundle / filename)
@@ -268,6 +282,8 @@ def main():
         node, scene_tools = scene_node(work, scene_source, gateway_source, node_python, dependencies, ROOT,
                                       training=args.with_training,
                                       real2sim_models=real2sim["models"] if real2sim else None)
+        if args.with_fleet:
+            add_provider(node, "scene")
         scene_lock, scene_archive = node_artifact("pcl_scene_provider", node, args.version)
         locks["pcl_scene_provider"] = scene_lock
         archives["pcl_scene_provider"] = str(scene_archive)
@@ -278,6 +294,13 @@ def main():
                        "r1pro": [tool_spec(tool) for tool in sorted(R1_SCENE_TOOLS)]}
         scene_profiles = make_profiles(bundle, profiles, scene_tools, robot_specs, configured_demo=configured_demo,
                                        real2sim=bool(real2sim))
+        if args.with_fleet:
+            scene_profiles += (add_profile(bundle, profiles),)
+            doc = bundle / "SKILL.md"
+            text = doc.read_text().replace(SKILL_NAME, skill_name)
+            text = text.replace("description: Generate", "description: Run A42-008 central corridor fleet tasks or generate", 1)
+            doc.write_text(text.replace("# Data Collection-PCL", "# 自然语言驱动仿真场景生成和机器人移动操纵\n\n" +
+                                        (ROOT / "FLEET.md").read_text(), 1))
         scene_profiles += (make_contact_profile(bundle, profiles, scene_tools),)
         if args.with_training:
             scene_profiles += (make_training_profile(bundle, profiles, scene_tools),)
@@ -294,9 +317,11 @@ def main():
         description += ", generated scenes, manipulation and Quanta video export"
     if args.with_training:
         description += ", plus Franka demonstration collection, BC, PPO and held-out evaluation"
+    if args.with_fleet:
+        description += ", A42 central corridor inspection, clearance and tray delivery"
     manifest = dict(
         manifest_version=2,
-        name=SKILL_NAME,
+        name=skill_name,
         version=args.version,
         description=description,
         skill_document="SKILL.md",

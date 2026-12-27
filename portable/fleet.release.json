@@ -1,0 +1,80 @@
+{
+  "skill": "pcl-sim-scene-manipulation-0.9.129.tar.gz",
+  "skill_sha256": "34d8cd99f5bf0828177c6b5c1ff7bbe3bd5f3a0b9b0d3f92dd6e293d9aac7697",
+  "nodes": {
+    "pcl_robot_provider": "pcl_robot_provider-0.9.129-linux-x86_64.tar.gz",
+    "pcl_scene_provider": "pcl_scene_provider-0.9.129-linux-x86_64.tar.gz"
+  },
+  "version": "0.9.129",
+  "resolver": "local",
+  "node_locks": {
+    "gateway": {
+      "artifact_id": "gateway-1.1.0-linux-x86_64",
+      "version": "1.1.0",
+      "platform": "linux",
+      "arch": "x86_64",
+      "artifact_type": "executable_tar_gz",
+      "entrypoint": "gateway",
+      "sha256": "bb42c141b299a854fed2ff31f20be5b83551c7c47a30bce06fccd717da202387"
+    },
+    "pcl_robot_provider": {
+      "artifact_id": "pcl_robot_provider-0.9.129-linux-x86_64",
+      "version": "0.9.129",
+      "platform": "linux",
+      "arch": "x86_64",
+      "artifact_type": "directory_tar_gz",
+      "entrypoint": "pcl_robot_provider",
+      "sha256": "6d87b5e9ea07bdeb259d918a3e4465e0b03f5fb5a5274ec12670ca1353857205"
+    },
+    "pcl_scene_provider": {
+      "artifact_id": "pcl_scene_provider-0.9.129-linux-x86_64",
+      "version": "0.9.129",
+      "platform": "linux",
+      "arch": "x86_64",
+      "artifact_type": "directory_tar_gz",
+      "entrypoint": "pcl_scene_provider",
+      "sha256": "cb686c445f30aa82680098255b94dc4fb9b0a2d0f93030adae756253c8289210"
+    }
+  },
+  "profiles": [
+    "demo-aliengo",
+    "demo-cart",
+    "demo-drone_demo",
+    "demo-franka",
+    "demo-g1",
+    "demo-pipergo2",
+    "demo-quanta",
+    "demo-r1pro",
+    "demo-ur5e",
+    "native-aliengo",
+    "native-cart",
+    "native-drone_demo",
+    "native-franka",
+    "native-g1",
+    "native-pipergo2",
+    "native-quanta",
+    "native-r1pro",
+    "native-ur5e",
+    "native-franka-pick-place",
+    "native-r1pro-pick-place",
+    "native-ur5e-pick-place",
+    "scene-review",
+    "native-franka-scene",
+    "native-team-scene",
+    "native-quanta-scene",
+    "native-r1pro-scene",
+    "native-a42-fleet",
+    "contact-workcell",
+    "franka-learning"
+  ],
+  "gateway_commit": "5aaa9d16aff1c1b689dbb53acbcdef406dcb8d97",
+  "dora_cli": "0.4.1",
+  "dora_message": "0.7.0",
+  "archive_sizes": {
+    "a42-008-kit.tar.gz": 2133283517,
+    "pcl-sim-scene-manipulation-0.9.129.tar.gz": 59845,
+    "gateway-1.1.0-linux-x86_64.tar.gz": 180612898,
+    "pcl_robot_provider-0.9.129-linux-x86_64.tar.gz": 476894,
+    "pcl_scene_provider-0.9.129-linux-x86_64.tar.gz": 671640
+  }
+}

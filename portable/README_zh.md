@@ -1,5 +1,7 @@
 # Data Collection-PCL 迁移
 
+**复跑 A42 中央通道五机任务** 请使用[008 专用入口](A42_008_zh.md)，它会从私有 ZIP 安装已登记名称的 Skill 和锁定的 Node。
+
 独立源码仓根目录包含 `data_collection_pcl/` 和 `portable/`。Agent 的技能说明位于
 `data_collection_pcl/skill_bundle/SKILL.md`。使用此便携入口安装时，将分发的
 `build_receipt.json` 放到源码仓根目录，将一个 Skill 和三个 Forge Node 原包放到同级的
